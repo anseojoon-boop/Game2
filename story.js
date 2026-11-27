@@ -39,7 +39,7 @@ window.GAME_DATA = {
     {
       id: "movie-dm", title: "2장 · 영화 고르기", chat: "토요일 저녁",
       dialogue: [
-        { text: "카페에서 들었던 영화 제목이 기억나지 않아 휴대폰을 들었다." },
+        { text: "(2장 시작 상황 입력)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { text: "한동안 답장이 오지 않는다. 보낸 말을 몇 번 다시 읽다가 휴대폰을 뒤집어 놓았다.", receipt: "답장을 기다리는 중" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
@@ -59,7 +59,7 @@ window.GAME_DATA = {
     {
       id: "cinema", title: "3장 · 영화관", background: "assets/cinema.webp",
       dialogue: [
-        { text: "상영관 앞에서 표 두 장을 확인한다. 상대가 팝콘 통을 건넨다." },
+        { text: "(3장 시작 상황 입력)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
@@ -80,7 +80,7 @@ window.GAME_DATA = {
     {
       id: "dm", title: "4장 · 읽지 않은 메시지", chat: "며칠 뒤, 저녁",
       dialogue: [
-        { text: "저녁 무렵, 휴대폰을 열자 주말 약속을 잡았던 대화가 보인다." },
+        { text: "(4장 시작 상황 입력)" },
         { speaker: "partner", text: "(대사를 넣어주세요)", chatOnly: true },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { text: "저녁을 먹고 돌아와도 메시지는 읽지 않은 상태다. 아까까지만 해도 별일 아니라고 생각했다.", receipt: "읽지 않음" },
@@ -102,7 +102,7 @@ window.GAME_DATA = {
     {
       id: "park", title: "5장 · 한강 공원", background: "assets/hangang-winter.webp",
       dialogue: [
-        { text: "한강에 도착하니 해가 거의 다 졌다. 잔디밭에서 버스킹 소리가 들리고, 산책로 조명이 하나씩 켜진다." },
+        { text: "(5장 시작 상황 입력)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
@@ -110,7 +110,7 @@ window.GAME_DATA = {
         { text: "사람들이 많은 광장을 지나 가로등이 있는 조용한 산책로로 들어선다. 오늘 전하고 싶었던 말이 떠오른다." }
       ],
       blockedIntro: [
-        "메시지를 차단당한 뒤, 이미 약속했던 한강에 나갔다. 상대가 할 얘기가 있다며 잠깐 걸음을 멈췄다.",
+        "(5장 시작 상황 입력)",
         "(대사를 넣어주세요)"
       ],
       transition: "(상황 설명 입력)",
