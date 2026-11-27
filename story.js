@@ -26,9 +26,9 @@ window.GAME_DATA = {
         { text: "분위기가 한결 편해질 때쯤, 상대가 컵을 옮기다가 내 옷에 음료를 쏟는다." },
         { speaker: "partner", text: "(대사를 넣어주세요)" }
       ],
-      transition: "카페를 나서기 전 둘은 연락처를 교환했다. 집에 돌아오자 영화 얘기가 떠올라 메시지를 보냈다.",
+      transition: "(상황 설명 입력)",
       question: "음료가 옷에 묻었다. 어떻게 반응할까?",
-      hint: "옷이 젖어 난처한 내 감정과 상대가 실수했다는 사실을 구분해 보세요.",
+      hint: "(힌트 입력)",
       choices: {
         A: { text: "“아니, 좀 조심하시지… 이거 비싼 옷인데.”", reaction: "(대사를 넣어주세요)", affection: -10 },
         B: { text: "“잠깐만요. 제가 화장실 가서 이거 빨아올게요.”", reaction: "(대사를 넣어주세요)", affection: -5 },
@@ -46,9 +46,9 @@ window.GAME_DATA = {
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" }
       ],
-      transition: "둘은 메시지를 주고받으며 함께 볼 영화와 시간을 정했다. 주말이 되자 영화관에서 다시 만났다.",
+      transition: "(상황 설명 입력)",
       question: "어떤 영화로 약속을 잡을까?",
-      hint: "취향을 하나 먼저 이야기하고 상대가 좋아하는 것도 물어보세요.",
+      hint: "(힌트 입력)",
       choices: {
         A: { text: "“너는 어떤 장르 좋아해? 우리 둘 다 재밌게 볼 만한 걸로 고르자!”", reaction: "(대사를 넣어주세요)", affection: 10 },
         B: { text: "“내가 진짜 인생 영화 하나 알아. 상영시간이 4시간 반밖에 안 돼.”", reaction: "(대사를 넣어주세요)", affection: -5 },
@@ -65,9 +65,9 @@ window.GAME_DATA = {
         { speaker: "partner", text: "(대사를 넣어주세요)" },
         { text: "영화가 중반을 넘긴다. 팝콘 통에 동시에 손을 넣는 순간 손끝이 닿는다." }
       ],
-      transition: "영화가 끝난 뒤 둘은 다음 주말에 한강을 걷기로 했다. 며칠 뒤, 먼저 안부 메시지를 보냈다.",
+      transition: "(상황 설명 입력)",
       question: "팝콘을 집다가 손이 닿았다. 어떻게 할까?",
-      hint: "가까워지고 싶은 마음을 표현할 때 상대가 편하게 거절할 여지도 남겨 보세요.",
+      hint: "(힌트 입력)",
       choices: {
         A: { text: "자연스럽게 손을 잡는다.", reaction: "상대는 조금 놀라 천천히 손을 뺀다.", affection: -5, speaker: "narrator",
           positive: { reaction: "상대는 손을 잡은 채 가만히 미소 짓는다.", affection: 10 } },
@@ -87,10 +87,10 @@ window.GAME_DATA = {
         { text: "답장을 재촉하고 싶다. 예전에 아무 설명 없이 연락이 끊겨 서운했던 일이 자꾸 떠오른다.", receipt: "읽지 않음" },
         { text: "한강 약속은 이미 잡혀 있다. 지금은 상대의 사정을 확인하고 싶은 건지, 내 마음을 진정시키고 싶은 건지 잠깐 생각한다.", receipt: "읽지 않음" }
       ],
-      transition: "약속한 주말이 되었다. 둘은 저녁 무렵 한강 산책로에서 만났다.",
-      blockedTransition: "연락은 끊겼지만, 이미 잡아 둔 한강 약속에 두 사람 모두 나왔다.",
+      transition: "(상황 설명 입력)",
+      blockedTransition: "(상황 설명 입력)",
       question: "메시지를 아직 읽지 않았다. 어떻게 할까?",
-      hint: "나 전달법을 써 보세요. 상대의 의도를 단정하기 전에 내가 느낀 감정과 바라는 점을 말하는 방법입니다.",
+      hint: "(힌트 입력)",
       choices: {
         A: { text: "“뭐 하냐고 물어봤는데 왜 답이 없어? 바빠?”", reaction: "(대사를 넣어주세요)", affection: 10 },
         B: { text: "“아니 왜 안 읽어? 내 연락 씹는 거야?”", reaction: "(대사를 넣어주세요)", affection: -40 },
@@ -113,9 +113,9 @@ window.GAME_DATA = {
         "메시지를 차단당한 뒤, 이미 약속했던 한강에 나갔다. 상대가 할 얘기가 있다며 잠깐 걸음을 멈췄다.",
         "(대사를 넣어주세요)"
       ],
-      transition: "한강에서 서로의 마음을 확인한 뒤 둘은 연인이 됐다. 몇 주 후, 다시 함께 영화를 보기로 했다.",
+      transition: "(상황 설명 입력)",
       question: "어디에서, 어떤 방식으로 마음을 전할까?",
-      hint: "상대가 자신의 속도로 대답할 수 있는 시간과 장소를 떠올려 보세요.",
+      hint: "(힌트 입력)",
       choices: {
         A: { text: "친구와 지인들을 불러 모아 공개 고백한다.", reaction: "상대는 쏟아지는 시선을 피해 얼굴을 가리고 자리를 떠난다.", affection: 0, speaker: "narrator" },
         B: { text: "둘만 남았을 때 가로등 아래에서 고백한다.", reaction: "(대사를 넣어주세요)", affection: 0, accepted: "(대사를 넣어주세요)" },
