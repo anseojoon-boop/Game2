@@ -8,6 +8,7 @@ async function join() {
   const api = await connectVoting();
   let connected = false;
   let exists;
+  let tracking = false;
   let roundId;
   let round;
   let unwatch;
@@ -70,6 +71,10 @@ async function join() {
   });
   api.watchRoom(room, owner => {
     exists = Boolean(owner);
+    if (exists && !tracking) {
+      tracking = true;
+      api.trackAudience(room, error => console.warn("관객 접속 인원 등록 실패", error));
+    }
     render();
   }, failed);
   api.watchActive(room, id => {

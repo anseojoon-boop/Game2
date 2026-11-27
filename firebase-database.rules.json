@@ -6,6 +6,14 @@
         ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && newData.child('owner').val() === auth.uid))",
         ".validate": "newData.hasChildren(['owner'])",
         "owner": { ".validate": "newData.isString()" },
+        "audience": {
+          "$uid": {
+            "$connection": {
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($room).child('owner').exists()",
+              ".validate": "newData.val() === true"
+            }
+          }
+        },
         "active": { ".validate": "newData.isString() && newData.parent().child('rounds').child(newData.val()).exists()" },
         "rounds": {
           "$round": {

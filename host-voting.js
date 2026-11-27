@@ -3,6 +3,10 @@ import { connectVoting, tallyVotes, voteKeys } from "./voting.js";
 export function setupHostVoting(applyChoice) {
   const el = id => document.getElementById(id);
   const panel = el("vote-panel");
+  const scene = panel.parentElement;
+  const count = el("audience-count");
+  const roomError = el("vote-room-error");
+  const invite = el("vote-invite");
   const actions = el("vote-actions");
   const create = el("vote-room-button");
   const close = el("vote-close");
@@ -12,6 +16,7 @@ export function setupHostVoting(applyChoice) {
   let driver;
   let room;
   let connected = false;
+  let audience;
   let question;
   let round;
   let unwatch;
@@ -21,6 +26,11 @@ export function setupHostVoting(applyChoice) {
   let totals = tallyVotes();
 
   function refresh() {
+    count.hidden = !room;
+    if (room) {
+      count.textContent = !connected ? "접속 인원 연결 대기 중"
+        : audience === undefined ? "접속 인원 확인 중" : "현재 접속 " + audience + "명";
+    }
     const visible = Boolean(question && room);
     actions.hidden = !visible;
     close.disabled = !connected || !round?.ready || manual || closing;
@@ -72,6 +82,7 @@ export function setupHostVoting(applyChoice) {
 
   panel.hidden = !window.GAME2_FIREBASE_CONFIG;
   create.addEventListener("click", async () => {
+    roomError.hidden = true;
     create.disabled = true;
     create.textContent = "투표방 연결 중…";
     let timer;
@@ -88,11 +99,18 @@ export function setupHostVoting(applyChoice) {
       qr.make();
       el("vote-qr").src = qr.createDataURL(5);
       el("vote-link").href = url.href;
-      el("vote-invite").hidden = false;
-      el("vote-invite").open = true;
+      invite.hidden = false;
+      invite.open = true;
       create.hidden = true;
       driver = api;
       room = id;
+      driver.watchAudience(room, value => {
+        audience = value;
+        refresh();
+      }, () => {
+        roomError.textContent = "접속 인원을 읽지 못했습니다. Firebase 규칙을 확인해 주세요.";
+        roomError.hidden = false;
+      });
       driver.watchConnection(value => {
         connected = value === true;
         open();
@@ -101,6 +119,10 @@ export function setupHostVoting(applyChoice) {
     } catch (error) {
       console.warn("투표방 연결 실패", error);
       create.textContent = "연결 실패 · 다시 시도";
+      roomError.textContent = error.code === "auth/admin-restricted-operation" || error.code === "auth/operation-not-allowed"
+        ? "Firebase에서 익명 로그인을 사용 설정해 주세요."
+        : "투표방을 열지 못했습니다. 인터넷 연결과 Firebase 설정을 확인해 주세요.";
+      roomError.hidden = false;
     } finally {
       clearTimeout(timer);
       create.disabled = false;
@@ -132,6 +154,11 @@ export function setupHostVoting(applyChoice) {
   });
 
   return {
+    setLobby(active) {
+      if (active) el("lobby-vote").append(panel);
+      else scene.insertBefore(panel, el("dialogue"));
+      if (room) invite.open = active;
+    },
     expire() {
       if (closing) return true;
       if (close.disabled) return false;

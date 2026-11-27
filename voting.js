@@ -35,6 +35,25 @@ export async function connectVoting() {
       await dbSdk.set(room, { owner: user.uid });
       return room.key;
     },
+    watchAudience: (room, callback, fail) => watch(path("rooms", room, "audience"),
+      members => callback(Object.keys(members ?? {}).length), fail),
+    trackAudience(room, fail) {
+      let generation = 0;
+      watch(path(".info/connected"), async connected => {
+        const current = ++generation;
+        if (!connected) return;
+        const connection = dbSdk.push(path("rooms", room, "audience", user.uid));
+        try {
+          // Register cleanup before advertising this connection.
+          await dbSdk.onDisconnect(connection).remove();
+          if (current !== generation) return;
+          await dbSdk.set(connection, true);
+          if (current !== generation) await dbSdk.remove(connection);
+        } catch (error) {
+          fail(error);
+        }
+      });
+    },
     watchRoom: (room, callback, fail) => watch(path("rooms", room, "owner"), callback, fail),
     watchActive: (room, callback, fail) => watch(path("rooms", room, "active"), callback, fail),
     watchRound: (room, id, callback, fail) => watch(path("rooms", room, "rounds", id), callback, fail),

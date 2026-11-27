@@ -10,6 +10,7 @@ const legacyKey = "game2.firstDate.save.v2";
 const newState = () => ({ scene: 0, affection: 0, phase: "line", line: 0, hinted: [] });
 let state = newState();
 const voting = setupHostVoting(applyChoice);
+voting.setLobby(true);
 document.title = data.title;
 let countdown;
 let deadline;
@@ -248,6 +249,7 @@ function showTitle() {
   el("scene-transition").hidden = true;
   el("scene-tools").hidden = true;
   el("title-status").textContent = "";
+  voting.setLobby(true);
   el("title-screen").hidden = false;
   el("title-start-button").focus();
 }
@@ -316,6 +318,7 @@ function load(fromTitle = false) {
   state = saved;
   const { min, max } = data.affectionGauge;
   state.affection = Math.max(min, Math.min(max, state.affection));
+  voting.setLobby(false);
   el("title-screen").hidden = true;
   render("저장한 장면을 불러왔어요.");
 }
@@ -331,6 +334,7 @@ el("hint-button").addEventListener("click", () => {
 });
 el("title-start-button").addEventListener("click", () => {
   state = newState();
+  voting.setLobby(false);
   el("title-screen").hidden = true;
   render();
   el("next-button").focus();

@@ -166,3 +166,19 @@ button:focus-visible { outline: 3px solid #ffe3a9; outline-offset: 3px; }
   .vote-panel img { width: 115px; }
   .letter-options button { min-height: 49px; }
 }
+
+.audience-count, .vote-room-error {
+  width: fit-content; padding: 6px 10px; border-radius: 8px;
+  margin: 6px 0 6px auto; background: #322736; color: #fff3ee; font-size: 13px;
+}
+#lobby-vote .vote-panel {
+  position: static; width: min(100%, 250px); max-width: none; margin: 14px auto 0;
+  text-align: center; text-shadow: none;
+}
+#lobby-vote .audience-count, #lobby-vote .vote-room-error { margin-inline: auto; }
+#lobby-vote .vote-panel img { width: clamp(78px, 17dvh, 150px); }
+.title-screen { overflow-y: auto; }
+@media (max-height: 720px) {
+  .title-screen { padding-top: 36px; }
+  .title-menu { margin-top: 26px; }
+}

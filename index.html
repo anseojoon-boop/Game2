@@ -48,6 +48,8 @@
         </div>
         <aside class="vote-panel" id="vote-panel" aria-label="관객 투표" hidden>
           <button id="vote-room-button" type="button">관객 투표방 만들기</button>
+          <p class="audience-count" id="audience-count" role="status" hidden></p>
+          <p class="vote-room-error" id="vote-room-error" role="status" hidden></p>
           <details id="vote-invite" hidden>
             <summary>투표방 QR</summary>
             <img id="vote-qr" alt="관객 투표방 QR 코드">
@@ -89,6 +91,7 @@
               <button id="title-start-button" type="button">새로 시작</button>
               <button id="title-load-button" type="button">로드</button>
             </div>
+            <div id="lobby-vote"></div>
             <p class="title-status" id="title-status" role="status" aria-live="polite"></p>
           </div>
         </section>
