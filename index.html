@@ -32,11 +32,15 @@
           </div>
         </div>
         <div class="phone-scene" id="phone-scene" hidden>
-          <div class="phone-top"><span id="phone-kind"></span><span aria-hidden="true">●</span></div>
-          <img id="phone-avatar" alt="">
-          <strong id="phone-contact"></strong>
-          <p id="phone-message"></p>
-          <p id="phone-reply" hidden></p>
+          <header class="phone-header">
+            <img id="phone-avatar" alt="">
+            <div><strong id="phone-contact"></strong><span id="phone-kind">메시지</span></div>
+          </header>
+          <div class="phone-thread" tabindex="0" aria-label="대화 내역">
+            <time id="phone-time"></time>
+            <div id="phone-messages"></div>
+            <p id="phone-status"></p>
+          </div>
         </div>
         <aside class="vote-panel" id="vote-panel" aria-label="관객 투표" hidden>
           <button id="vote-room-button" type="button">관객 투표방 만들기</button>
@@ -46,9 +50,18 @@
             <a id="vote-link" target="_blank" rel="noopener">투표방 링크 열기</a>
           </details>
         </aside>
-        <section class="dialogue" id="dialogue" aria-live="polite" hidden>
+        <section class="dialogue" id="dialogue" hidden>
           <div class="speaker" id="speaker"></div>
-          <p class="line" id="line"></p>
+          <p class="line" id="line" aria-live="polite"></p>
+          <div class="thoughts" id="thoughts" hidden>
+            <p><strong>내 속마음</strong><span id="player-thought"></span></p>
+            <p><strong>상대의 속마음</strong><span id="partner-thought"></span></p>
+          </div>
+          <div class="choice-tools" id="choice-tools" hidden>
+            <span id="choice-clock" role="timer" aria-label="남은 시간"></span>
+            <button type="button" id="hint-button"></button>
+          </div>
+          <p id="hint-text" class="hint-text" role="status" hidden></p>
           <div class="choices" id="choices"></div>
           <div class="vote-actions" id="vote-actions" hidden>
             <button id="vote-close" type="button">투표 마감</button>

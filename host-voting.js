@@ -132,6 +132,12 @@ export function setupHostVoting(applyChoice) {
   });
 
   return {
+    expire() {
+      if (closing) return true;
+      if (close.disabled) return false;
+      close.click();
+      return true;
+    },
     start(scene) {
       question = {
         scene: scene.title,

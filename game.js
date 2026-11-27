@@ -3,12 +3,85 @@ import { voteKeys } from "./voting.js";
 
 const data = window.GAME_DATA;
 const el = id => document.getElementById(id);
-const saveKey = "game2.firstDate.save.v3";
+const saveKey = "game2.firstDate.save.v4";
+const previousKey = "game2.firstDate.save.v3";
 const legacyKey = "game2.firstDate.save.v2";
-const newState = () => ({ scene: 0, gender: null, affection: 0, phase: "gender", line: 0 });
+const newState = () => ({ scene: 0, gender: null, affection: 0, phase: "gender", line: 0, hinted: [] });
 let state = newState();
 const voting = setupHostVoting(applyChoice);
 document.title = data.title;
+let countdown;
+let deadline;
+
+function stopCountdown() {
+  clearInterval(countdown);
+  deadline = null;
+}
+
+function expireChoice() {
+  stopCountdown();
+  el("choice-clock").textContent = "시간 종료";
+  el("hint-button").disabled = true;
+  if (!voting.expire()) applyChoice("timeout");
+}
+
+function startCountdown() {
+  stopCountdown();
+  deadline = performance.now() + data.choiceSeconds * 1000;
+  el("choice-clock").textContent = data.choiceSeconds + "초";
+  countdown = setInterval(() => {
+    const seconds = Math.ceil((deadline - performance.now()) / 1000);
+    if (seconds <= 0) expireChoice();
+    else el("choice-clock").textContent = seconds + "초";
+  }, 100);
+}
+
+function chooseInTime(key) {
+  if (deadline && performance.now() >= deadline) expireChoice();
+  else applyChoice(key);
+}
+
+function renderHint() {
+  const usedHere = state.hinted.includes(state.scene);
+  const remaining = data.hintCount - state.hinted.length;
+  el("hint-button").textContent = "힌트 " + remaining + "회 남음";
+  el("hint-button").disabled = usedHere || remaining === 0;
+  el("hint-text").hidden = !usedHere || state.phase !== "choice";
+  el("hint-text").textContent = usedHere ? data.scenes[state.scene].hint : "";
+}
+
+function choiceOutcome(scene, key, score) {
+  if (key === "timeout") return data.timeout;
+  const option = scene.choices[key];
+  return score > 0 && option.positive ? { ...option, ...option.positive } : option;
+}
+
+function renderPhone(scene, partner, portrait, line, outcome) {
+  el("phone-scene").hidden = !scene.chat;
+  if (!scene.chat) return;
+  el("phone-contact").textContent = partner.name;
+  el("phone-kind").textContent = outcome?.channel === "call" ? "통화 연결" : "메시지";
+  el("phone-time").textContent = scene.chat;
+  showImage(el("phone-avatar"), portrait);
+  const messages = el("phone-messages");
+  messages.replaceChildren();
+  function bubble(speaker, text) {
+    const message = document.createElement("p");
+    message.className = speaker === "player" ? "message-out" : "message-in";
+    message.textContent = text;
+    messages.append(message);
+  }
+  for (const entry of scene.dialogue.slice(0, state.line + 1)) {
+    if (entry.speaker) bubble(entry.speaker, entry.text);
+  }
+  if (outcome && state.choice !== "timeout" && outcome.channel !== "call") {
+    if (outcome.text.startsWith("“")) bubble("player", outcome.text.slice(1, -1));
+    bubble("partner", outcome.reaction);
+  }
+  el("phone-status").textContent = outcome && state.choice !== "timeout" ? "" : line.receipt ?? "";
+  const thread = messages.parentElement;
+  thread.scrollTop = thread.scrollHeight;
+}
 
 function showImage(element, path, alt = "") {
   if (path) element.src = path;
@@ -57,33 +130,37 @@ function render(message = "") {
   const partnerId = data.playerGenders[state.gender]?.partner;
   const partner = data.partners[partnerId];
   const portrait = data.assets.portraits[partnerId];
-  const phone = scene.id === "call" || scene.id === "dm";
-  const line = scene.dialogue[state.line];
+  const line = phase === "epilogue" ? data.epilogue[state.line] : scene.dialogue[state.line];
+  const outcome = phase === "reaction" ? choiceOutcome(scene, state.choice, state.beforeChoice) : null;
+  const speaker = outcome ? outcome.speaker ?? "partner" : line.speaker;
+  const thinking = phase === "choice" || phase === "reaction";
   el("scene").dataset.setting = scene.id;
-  el("scene-label").textContent = scene.title;
+  el("scene").classList.toggle("chat-scene", Boolean(scene.chat));
+  el("scene-label").textContent = phase === "epilogue" ? "Part 2 · 사귄 뒤" : scene.title;
   showImage(el("background"), scene.background, scene.title);
-  showImage(el("portrait"), !phone && portrait, partner ? partner.label + " 소개팅 상대" : "");
-  el("phone-scene").hidden = !phone;
-  if (phone) {
-    el("phone-kind").textContent = scene.id === "call" ? "통화 중" : "다이렉트 메시지";
-    el("phone-contact").textContent = partner.name;
-    showImage(el("phone-avatar"), portrait);
-    const isDm = scene.id === "dm";
-    el("phone-message").hidden = isDm && phase === "line" && line.speaker !== "partner";
-    el("phone-message").textContent = isDm ? scene.dialogue.at(-1).text : "☎";
-    el("phone-reply").hidden = !isDm || phase !== "reaction";
-    el("phone-reply").textContent = isDm && phase === "reaction" ? scene.choices[state.choice].text : "";
-  }
+  showImage(el("portrait"), !scene.chat && portrait, partner ? partner.label + " 소개팅 상대" : "");
+  renderPhone(scene, partner, portrait, line, outcome);
+  el("choice-tools").hidden = phase !== "choice";
+  renderHint();
+  el("thoughts").hidden = !thinking;
+  el("player-thought").textContent = phase === "reaction"
+    ? state.choice === "timeout" ? "다음엔 조금 더 일찍 내 마음을 표현하고 싶어." : "내 선택을 상대는 어떻게 받아들였을까?"
+    : scene.thoughts[0];
+  el("partner-thought").textContent = outcome?.thought ?? (speaker === "thought" ? outcome.reaction : scene.thoughts[1]);
   setAffection(partner);
   el("dialogue").hidden = phase === "ending";
   el("ending").hidden = phase !== "ending";
   el("choices").replaceChildren();
   el("choices").className = "choices " + (phase === "gender" ? "gender-options" : "letter-options");
   el("dialogue").classList.toggle("choice-mode", phase === "choice");
-  el("next-button").hidden = phase !== "line" && phase !== "reaction";
-  el("next-button").textContent = phase === "reaction" ? (state.scene === data.scenes.length - 1 ? "결과 보기 ›" : "다음 씬 ›") : "다음 ›";
-  el("speaker").textContent = phase === "line" && line.speaker === "partner" ? partner.name : "이야기";
-  el("speaker").style.color = phase === "line" && line.speaker === "partner" ? partner.color : "#f6dfaa";
+  el("next-button").hidden = phase !== "line" && phase !== "reaction" && phase !== "epilogue";
+  const lastChapter = state.scene === data.scenes.length - 1;
+  let next = "다음 ›";
+  if (phase === "reaction") next = lastChapter ? (state.success ? "사귄 뒤 이야기 ›" : "결과 보기 ›") : "다음 장 ›";
+  if (phase === "epilogue" && state.line === data.epilogue.length - 1) next = "결과 보기 ›";
+  el("next-button").textContent = next;
+  el("speaker").textContent = speaker === "partner" && partner ? partner.name : speaker === "player" ? "나" : "이야기";
+  el("speaker").style.color = speaker === "partner" && partner ? partner.color : "#f6dfaa";
   el("status").textContent = message;
 
   switch (phase) {
@@ -99,15 +176,20 @@ function render(message = "") {
       }
       break;
     case "line":
-      el("line").textContent = line.text;
+    case "epilogue":
+      el("line").textContent = scene.id === "park" && state.blocked && phase === "line"
+        ? scene.blockedIntro[state.line] ?? line.text
+        : line.text;
       break;
     case "choice":
       el("line").textContent = scene.question;
-      for (const key of voteKeys) addChoice(key + " · " + scene.choices[key].text, () => applyChoice(key), key);
+      for (const key of voteKeys) addChoice(key + " · " + scene.choices[key].text, () => chooseInTime(key), key);
       voting.start(scene);
+      startCountdown();
       break;
     case "reaction":
-      el("line").textContent = scene.choices[state.choice].reaction;
+      el("line").textContent = state.success && outcome.accepted ? outcome.accepted
+        : speaker === "thought" ? scene.choices[state.choice].text : outcome.reaction;
       break;
     case "ending":
       el("ending-title").textContent = state.success ? data.confession.success : data.confession.failure;
@@ -119,39 +201,57 @@ function render(message = "") {
 
 function applyChoice(key, source = "직접 선택") {
   if (state.phase !== "choice") return;
+  stopCountdown();
   voting.stop();
-  const { affection } = data.scenes[state.scene].choices[key];
+  const scene = data.scenes[state.scene];
+  const previous = state.affection;
+  const { affection } = choiceOutcome(scene, key, previous);
+  state.beforeChoice = previous;
+  if (scene.id === "dm") state.blocked = key === "B";
   if (state.scene === data.scenes.length - 1) {
-    state.beforeConfession = state.affection;
-    state.success = key === data.confession.correctChoice && state.beforeConfession >= data.confession.minAffection;
+    state.beforeConfession = previous;
+    state.success = data.confession.choices.includes(key) && previous >= data.confession.minAffection;
   }
   const { min, max } = data.affectionGauge;
-  const previous = state.affection;
   state.affection = Math.max(min, Math.min(max, previous + affection));
   state.choice = key;
   state.phase = "reaction";
-  render(source + " " + key + " · 호감도 " + signed(state.affection - previous) + " · 현재 " + signed(state.affection));
+  const result = key === "timeout" ? "시간 종료" : source + " " + key;
+  render(result + " · 호감도 " + signed(state.affection - previous) + " · 현재 " + signed(state.affection));
   el("next-button").focus();
 }
 
 function advance() {
   const scene = data.scenes[state.scene];
   if (state.phase === "line") {
-    if (state.line < scene.dialogue.length - 1) state.line++;
+    if (state.line < scene.dialogue.length - 1) {
+      state.line++;
+      if (scene.dialogue[state.line].chatOnly) state.line++;
+    }
     else state.phase = "choice";
   } else if (state.phase === "reaction") {
-    if (state.scene === data.scenes.length - 1) state.phase = "ending";
+    if (state.scene === data.scenes.length - 1) {
+      state.phase = state.success ? "epilogue" : "ending";
+      state.line = 0;
+    }
     else {
       state.scene++;
       state.line = 0;
       state.phase = "line";
       delete state.choice;
     }
+  } else if (state.phase === "epilogue") {
+    if (state.line < data.epilogue.length - 1) state.line++;
+    else {
+      state.phase = "ending";
+      state.line = 0;
+    }
   } else return;
   render();
 }
 
 function showTitle() {
+  stopCountdown();
   voting.stop();
   el("ending").hidden = true;
   el("dialogue").hidden = true;
@@ -172,6 +272,14 @@ function save() {
 function readSave() {
   const saved = JSON.parse(localStorage.getItem(saveKey));
   if (!saved) {
+    const previousSave = JSON.parse(localStorage.getItem(previousKey));
+    const previous = previousSave?.state;
+    if (previousSave?.version === 3 && previous && Number.isFinite(previous.affection)) {
+      if (previous.phase === "gender" && previous.gender === null) return newState();
+      if (Object.hasOwn(data.playerGenders, previous.gender) && data.scenes[previous.scene]) {
+        return { ...newState(), scene: previous.scene, gender: previous.gender, affection: previous.affection, phase: "line" };
+      }
+    }
     const legacy = JSON.parse(localStorage.getItem(legacyKey));
     const old = legacy?.state;
     if (legacy?.version !== 2 || !old || !Number.isFinite(old.affection)) return null;
@@ -182,12 +290,15 @@ function readSave() {
   const s = saved.state;
   if (saved.version !== data.version || !s || !Number.isInteger(s.scene) || !Number.isFinite(s.affection)) return null;
   const scene = data.scenes[s.scene];
-  if (!scene || !Number.isInteger(s.line) || !scene.dialogue[s.line]) return null;
+  const lines = s.phase === "epilogue" ? data.epilogue : scene?.dialogue;
+  if (!scene || !Number.isInteger(s.line) || !lines[s.line]) return null;
   if (s.phase === "gender") return s.gender === null ? newState() : null;
   if (!Object.hasOwn(data.playerGenders, s.gender)) return null;
+  if (!Array.isArray(s.hinted) || s.hinted.length > data.hintCount) return null;
   if (s.phase === "line" || s.phase === "choice") return s;
-  if (s.phase !== "reaction" && s.phase !== "ending") return null;
-  if (!voteKeys.includes(s.choice)) return null;
+  if (s.phase !== "reaction" && s.phase !== "ending" && s.phase !== "epilogue") return null;
+  if ((!voteKeys.includes(s.choice) && s.choice !== "timeout") || !Number.isFinite(s.beforeChoice)) return null;
+  if (s.phase === "epilogue" && !s.success) return null;
   if (s.scene === data.scenes.length - 1) {
     return Number.isFinite(s.beforeConfession) && typeof s.success === "boolean" ? s : null;
   }
@@ -205,6 +316,7 @@ function load(fromTitle = false) {
     el(fromTitle ? "title-status" : "status").textContent = "불러올 수 있는 저장 기록이 없어요.";
     return;
   }
+  stopCountdown();
   voting.stop();
   state = saved;
   const { min, max } = data.affectionGauge;
@@ -213,6 +325,15 @@ function load(fromTitle = false) {
   render("저장한 장면을 불러왔어요.");
 }
 
+el("hint-button").addEventListener("click", () => {
+  if (state.phase !== "choice" || !deadline || state.hinted.length >= data.hintCount || state.hinted.includes(state.scene)) return;
+  if (performance.now() >= deadline) {
+    expireChoice();
+    return;
+  }
+  state.hinted.push(state.scene);
+  renderHint();
+});
 el("title-start-button").addEventListener("click", () => {
   state = newState();
   el("title-screen").hidden = true;
@@ -226,7 +347,7 @@ el("next-button").addEventListener("click", advance);
 el("menu-button").addEventListener("click", showTitle);
 el("ending-menu-button").addEventListener("click", showTitle);
 el("scene").addEventListener("click", event => {
-  if (!el("title-screen").hidden || event.target.closest("button, .dialogue, .topbar, .hud, .vote-panel")) return;
+  if (!el("title-screen").hidden || event.target.closest("button, .dialogue, .topbar, .hud, .vote-panel, .phone-scene")) return;
   advance();
 });
 document.addEventListener("keydown", event => {
