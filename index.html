@@ -6,7 +6,9 @@
     <title>인관심 7조 과제</title>
     <link rel="stylesheet" href="style.css">
     <script defer src="story.js"></script>
-    <script defer src="game.js"></script>
+    <script defer src="firebase-config.js"></script>
+    <script defer src="vendor/qrcode.js"></script>
+    <script type="module" src="game.js"></script>
   </head>
   <body>
     <main class="game" id="game">
@@ -15,7 +17,7 @@
         <div class="scene-shade"></div>
         <img class="portrait" id="portrait" alt="">
         <div class="topbar">
-          <div class="brand"><span class="brand-mark">✦</span> 인관심 7조 과제 <small>첫 만남 · 카페</small></div>
+          <div class="brand"><span class="brand-mark">✦</span> 인관심 7조 과제 <small id="scene-label">첫 만남 · 카페</small></div>
         </div>
         <div class="hud" id="affection" role="meter" aria-label="호감도" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0" hidden>
           <img class="affection-heart" src="assets/affection-heart.png" alt="">
@@ -26,13 +28,33 @@
               <span class="gauge-fill gauge-positive" id="affection-positive"></span>
               <img class="gauge-frame" src="assets/affection-gauge.svg" alt="">
             </div>
-            <div class="gauge-labels" aria-hidden="true"><span>−10</span><span>0</span><span>+10</span></div>
+            <div class="gauge-labels" aria-hidden="true"><span id="affection-min">−10</span><span>0</span><span id="affection-max">+10</span></div>
           </div>
         </div>
+        <div class="phone-scene" id="phone-scene" hidden>
+          <div class="phone-top"><span id="phone-kind"></span><span aria-hidden="true">●</span></div>
+          <img id="phone-avatar" alt="">
+          <strong id="phone-contact"></strong>
+          <p id="phone-message"></p>
+          <p id="phone-reply" hidden></p>
+        </div>
+        <aside class="vote-panel" id="vote-panel" aria-label="관객 투표" hidden>
+          <button id="vote-room-button" type="button">관객 투표방 만들기</button>
+          <details id="vote-invite" hidden>
+            <summary>투표방 QR</summary>
+            <img id="vote-qr" alt="관객 투표방 QR 코드">
+            <a id="vote-link" target="_blank" rel="noopener">투표방 링크 열기</a>
+          </details>
+        </aside>
         <section class="dialogue" id="dialogue" aria-live="polite" hidden>
           <div class="speaker" id="speaker"></div>
           <p class="line" id="line"></p>
           <div class="choices" id="choices"></div>
+          <div class="vote-actions" id="vote-actions" hidden>
+            <button id="vote-close" type="button">투표 마감</button>
+            <button id="vote-manual" type="button">직접 선택</button>
+          </div>
+          <p id="vote-status" class="status" role="status"></p>
           <p class="status" id="status" role="status" aria-live="polite"></p>
           <div class="dialogue-footer">
             <div class="controls">
@@ -55,12 +77,12 @@
             <p class="title-status" id="title-status" role="status" aria-live="polite"></p>
           </div>
         </section>
-        <section class="game-over" id="game-over" aria-labelledby="game-over-title" hidden>
+        <section class="game-over" id="ending" aria-labelledby="ending-title" hidden>
           <div class="game-over-card">
             <span class="game-over-mark" aria-hidden="true">♡</span>
-            <h2 id="game-over-title"></h2>
-            <p id="game-over-text"></p>
-            <button id="game-over-menu-button" type="button">시작 화면으로</button>
+            <h2 id="ending-title"></h2>
+            <p id="ending-text"></p>
+            <button id="ending-menu-button" type="button">시작 화면으로</button>
           </div>
         </section>
       </div>

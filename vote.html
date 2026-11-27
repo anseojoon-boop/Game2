@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game2 관객 투표</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="firebase-config.js"></script>
+  <script type="module" src="audience.js"></script>
+</head>
+<body class="audience">
+  <main class="ballot">
+    <p class="ballot-brand">Game2 · 관객 투표</p>
+    <h1 id="ballot-scene">투표방</h1>
+    <p id="ballot-question"></p>
+    <div class="choices" id="ballot-choices"></div>
+    <p id="ballot-status" role="status">연결 중…</p>
+  </main>
+</body>
+</html>

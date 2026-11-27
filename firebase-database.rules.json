@@ -1,0 +1,35 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && newData.child('owner').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['owner'])",
+        "owner": { ".validate": "newData.isString()" },
+        "active": { ".validate": "newData.isString() && newData.parent().child('rounds').child(newData.val()).exists()" },
+        "rounds": {
+          "$round": {
+            ".validate": "newData.hasChildren(['scene', 'question', 'choices', 'open'])",
+            "scene": { ".validate": "newData.isString() && newData.val().length <= 100" },
+            "question": { ".validate": "newData.isString() && newData.val().length <= 500" },
+            "open": { ".validate": "newData.isBoolean()" },
+            "choices": {
+              ".validate": "newData.hasChildren(['A', 'B', 'C', 'D'])",
+              "$letter": {
+                ".validate": "($letter === 'A' || $letter === 'B' || $letter === 'C' || $letter === 'D') && newData.isString() && newData.val().length <= 500"
+              }
+            },
+            "votes": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && newData.exists() && root.child('rooms').child($room).child('active').val() === $round && root.child('rooms').child($room).child('rounds').child($round).child('open').val() === true",
+                ".validate": "newData.val() === 'A' || newData.val() === 'B' || newData.val() === 'C' || newData.val() === 'D'"
+              }
+            },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

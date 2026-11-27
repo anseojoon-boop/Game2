@@ -1,208 +1,236 @@
-(function () {
-  "use strict";
+import { setupHostVoting } from "./host-voting.js";
+import { voteKeys } from "./voting.js";
 
-  const data = window.GAME_DATA;
-  const saveKey = "game2.firstDate.save.v2";
-  const $ = (id) => document.getElementById(id);
-  const ui = {
-    scene: $("scene"), background: $("background"), portrait: $("portrait"),
-    dialogue: $("dialogue"),
-    title: $("title-screen"), titleBackground: $("title-background"),
-    titleStatus: $("title-status"),
-    gameOver: $("game-over"), gameOverTitle: $("game-over-title"),
-    gameOverText: $("game-over-text"),
-    speaker: $("speaker"), line: $("line"), choices: $("choices"),
-    affection: $("affection"), partnerLabel: $("partner-label"),
-    affectionValue: $("affection-value"), positive: $("affection-positive"),
-    negative: $("affection-negative"), next: $("next-button"), status: $("status")
-  };
+const data = window.GAME_DATA;
+const el = id => document.getElementById(id);
+const saveKey = "game2.firstDate.save.v3";
+const legacyKey = "game2.firstDate.save.v2";
+const newState = () => ({ scene: 0, gender: null, affection: 0, phase: "gender", line: 0 });
+let state = newState();
+const voting = setupHostVoting(applyChoice);
+document.title = data.title;
 
-  document.title = data.title;
+function showImage(element, path, alt = "") {
+  if (path) element.src = path;
+  else element.removeAttribute("src");
+  element.alt = alt;
+  element.hidden = !path;
+}
 
-  function newState() {
-    return { node: data.start, gender: null, affection: 0 };
+function setAffection(partner) {
+  const meter = el("affection");
+  const { min, max } = data.affectionGauge;
+  meter.hidden = !partner;
+  if (!partner) return;
+  el("partner-label").textContent = partner.label + " 상대 · " + partner.name;
+  el("affection-value").textContent = signed(state.affection);
+  el("affection-positive").style.width = Math.max(0, state.affection) / max * 50 + "%";
+  el("affection-negative").style.width = Math.max(0, -state.affection) / -min * 50 + "%";
+  meter.setAttribute("aria-valuemin", min);
+  meter.setAttribute("aria-valuemax", max);
+  meter.setAttribute("aria-valuenow", state.affection);
+  el("affection-min").textContent = min;
+  el("affection-max").textContent = signed(max);
+}
+
+function signed(value) {
+  return value > 0 ? "+" + value : String(value);
+}
+
+function addChoice(label, handler, key) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", handler);
+  if (key) {
+    button.dataset.choice = key;
+    const share = document.createElement("span");
+    share.className = "vote-share";
+    button.append(share);
   }
+  el("choices").append(button);
+}
 
-  let state = newState();
-
-  function partner() {
-    const selected = data.playerGenders[state.gender];
-    return selected ? data.partners[selected.partner] : null;
+function render(message = "") {
+  const scene = data.scenes[state.scene];
+  const phase = state.phase;
+  const partnerId = data.playerGenders[state.gender]?.partner;
+  const partner = data.partners[partnerId];
+  const portrait = data.assets.portraits[partnerId];
+  const phone = scene.id === "call" || scene.id === "dm";
+  const line = scene.dialogue[state.line];
+  el("scene").dataset.setting = scene.id;
+  el("scene-label").textContent = scene.title;
+  showImage(el("background"), scene.background, scene.title);
+  showImage(el("portrait"), !phone && portrait, partner ? partner.label + " 소개팅 상대" : "");
+  el("phone-scene").hidden = !phone;
+  if (phone) {
+    el("phone-kind").textContent = scene.id === "call" ? "통화 중" : "다이렉트 메시지";
+    el("phone-contact").textContent = partner.name;
+    showImage(el("phone-avatar"), portrait);
+    const isDm = scene.id === "dm";
+    el("phone-message").hidden = isDm && phase === "line" && line.speaker !== "partner";
+    el("phone-message").textContent = isDm ? scene.dialogue.at(-1).text : "☎";
+    el("phone-reply").hidden = !isDm || phase !== "reaction";
+    el("phone-reply").textContent = isDm && phase === "reaction" ? scene.choices[state.choice].text : "";
   }
+  setAffection(partner);
+  el("dialogue").hidden = phase === "ending";
+  el("ending").hidden = phase !== "ending";
+  el("choices").replaceChildren();
+  el("choices").className = "choices " + (phase === "gender" ? "gender-options" : "letter-options");
+  el("dialogue").classList.toggle("choice-mode", phase === "choice");
+  el("next-button").hidden = phase !== "line" && phase !== "reaction";
+  el("next-button").textContent = phase === "reaction" ? (state.scene === data.scenes.length - 1 ? "결과 보기 ›" : "다음 씬 ›") : "다음 ›";
+  el("speaker").textContent = phase === "line" && line.speaker === "partner" ? partner.name : "이야기";
+  el("speaker").style.color = phase === "line" && line.speaker === "partner" ? partner.color : "#f6dfaa";
+  el("status").textContent = message;
 
-  function partnerGender() {
-    return data.playerGenders[state.gender]?.partner;
-  }
-
-  function notify(message) {
-    ui.status.textContent = message;
-  }
-
-  function showImage(element, path, alt) {
-    if (!path) {
-      element.removeAttribute("src");
-      element.alt = "";
-      element.hidden = true;
-      return;
-    }
-    element.src = path;
-    element.alt = alt;
-    element.hidden = false;
-  }
-
-  function showGameOver() {
-    ui.gameOverTitle.textContent = data.gameOver.title;
-    ui.gameOverText.textContent = data.gameOver.text;
-    ui.dialogue.hidden = true;
-    ui.gameOver.hidden = false;
-    $("game-over-menu-button").focus();
-  }
-
-  function showTitle() {
-    ui.gameOver.hidden = true;
-    ui.dialogue.hidden = true;
-    ui.titleStatus.textContent = "";
-    ui.title.hidden = false;
-    $("title-start-button").focus();
-  }
-
-  function render() {
-    const node = data.nodes[state.node];
-    const date = partner();
-    showImage(ui.background, data.assets.backgrounds[node.background], "카페 배경");
-    showImage(ui.portrait,
-      node.portrait === "partner" ? data.assets.portraits[partnerGender()] : null,
-      date ? date.label + " 소개팅 상대" : "");
-    ui.speaker.textContent = node.speaker === "partner" ? date.name : "이야기";
-    ui.speaker.style.color = node.speaker === "partner" ? date.color : "#f6dfaa";
-    const nextScene = node.type === "ending" ? node.nextScene : null;
-    ui.line.textContent = nextScene
-      ? `${node.text}\n${state.affection >= nextScene.minAffection ? nextScene.readyText : nextScene.lockedText}`
-      : node.text;
-    ui.dialogue.classList.toggle("choice-mode", node.type === "choice");
-    ui.affection.hidden = !date;
-    if (date) {
-      const { min, max } = data.affectionGauge;
-      const displayed = Math.max(min, Math.min(max, state.affection));
-      ui.partnerLabel.textContent = `${date.label} 상대 · ${date.name}`;
-      ui.affectionValue.textContent = state.affection > 0 ? `+${state.affection}` : String(state.affection);
-      ui.positive.style.width = `${Math.max(0, displayed) / max * 50}%`;
-      ui.negative.style.width = `${Math.max(0, -displayed) / -min * 50}%`;
-      ui.affection.setAttribute("aria-valuenow", String(displayed));
-      ui.affection.setAttribute("aria-valuetext", `${date.name} 호감도 ${state.affection}`);
-    }
-    ui.choices.replaceChildren();
-    ui.choices.className = "choices " + (node.type === "gender" ? "gender-options" : "letter-options");
-
-    if (node.type === "gender" || node.type === "choice") {
-      for (const option of node.options) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = option.label;
-        button.addEventListener("click", () => {
-          if (node.type === "gender") {
-            state.gender = option.value;
-            state.affection = 0;
-            enter(option.next);
-          } else {
-            state.affection = Math.max(data.affectionGauge.min,
-              Math.min(data.affectionGauge.max, state.affection + option.affection));
-            enter(option.next);
-            if (state.affection <= data.gameOver.threshold) {
-              showGameOver();
-              return;
-            }
-            notify(`호감도 ${option.affection > 0 ? "+" : ""}${option.affection} · 현재 ${state.affection}`);
-          }
+  switch (phase) {
+    case "gender":
+      el("line").textContent = "본인의 성별을 선택하세요.";
+      for (const [gender, option] of Object.entries(data.playerGenders)) {
+        addChoice(option.label, () => {
+          state.gender = gender;
+          state.phase = "line";
+          render();
+          el("next-button").focus();
         });
-        ui.choices.append(button);
       }
-    }
-
-    ui.next.hidden = node.type === "gender" || node.type === "choice";
-    ui.next.textContent = node.type === "ending" ? "처음부터 ↺" : "다음 ›";
+      break;
+    case "line":
+      el("line").textContent = line.text;
+      break;
+    case "choice":
+      el("line").textContent = scene.question;
+      for (const key of voteKeys) addChoice(key + " · " + scene.choices[key].text, () => applyChoice(key), key);
+      voting.start(scene);
+      break;
+    case "reaction":
+      el("line").textContent = scene.choices[state.choice].reaction;
+      break;
+    case "ending":
+      el("ending-title").textContent = state.success ? data.confession.success : data.confession.failure;
+      el("ending-text").textContent = "고백 직전 호감도 " + signed(state.beforeConfession);
+      el("ending-menu-button").focus();
+      break;
   }
+}
 
-  function enter(id) {
-    if (!data.nodes[id]) {
-      notify("연결된 대사를 찾을 수 없어요: " + id);
-      return;
-    }
-    state.node = id;
-    notify("");
-    render();
+function applyChoice(key, source = "직접 선택") {
+  if (state.phase !== "choice") return;
+  voting.stop();
+  const { affection } = data.scenes[state.scene].choices[key];
+  if (state.scene === data.scenes.length - 1) {
+    state.beforeConfession = state.affection;
+    state.success = key === data.confession.correctChoice && state.beforeConfession >= data.confession.minAffection;
   }
+  const { min, max } = data.affectionGauge;
+  const previous = state.affection;
+  state.affection = Math.max(min, Math.min(max, previous + affection));
+  state.choice = key;
+  state.phase = "reaction";
+  render(source + " " + key + " · 호감도 " + signed(state.affection - previous) + " · 현재 " + signed(state.affection));
+  el("next-button").focus();
+}
 
-  function advance() {
-    const node = data.nodes[state.node];
-    if (node.type === "ending") {
-      state = newState();
-      enter(state.node);
-    } else if (node.type === "line") {
-      enter(node.next);
+function advance() {
+  const scene = data.scenes[state.scene];
+  if (state.phase === "line") {
+    if (state.line < scene.dialogue.length - 1) state.line++;
+    else state.phase = "choice";
+  } else if (state.phase === "reaction") {
+    if (state.scene === data.scenes.length - 1) state.phase = "ending";
+    else {
+      state.scene++;
+      state.line = 0;
+      state.phase = "line";
+      delete state.choice;
     }
+  } else return;
+  render();
+}
+
+function showTitle() {
+  voting.stop();
+  el("ending").hidden = true;
+  el("dialogue").hidden = true;
+  el("title-status").textContent = "";
+  el("title-screen").hidden = false;
+  el("title-start-button").focus();
+}
+
+function save() {
+  try {
+    localStorage.setItem(saveKey, JSON.stringify({ version: data.version, state }));
+    el("status").textContent = "현재 장면을 이 브라우저에 저장했어요.";
+  } catch {
+    el("status").textContent = "저장에 실패했어요. 브라우저의 저장 설정을 확인해 주세요.";
   }
+}
 
-  function save() {
-    try {
-      localStorage.setItem(saveKey, JSON.stringify({ version: data.version, state }));
-      notify("현재 장면을 이 브라우저에 저장했어요.");
-    } catch (_) {
-      notify("저장하지 못했어요. 브라우저의 저장 설정을 확인해 주세요.");
-    }
+function readSave() {
+  const saved = JSON.parse(localStorage.getItem(saveKey));
+  if (!saved) {
+    const legacy = JSON.parse(localStorage.getItem(legacyKey));
+    const old = legacy?.state;
+    if (legacy?.version !== 2 || !old || !Number.isFinite(old.affection)) return null;
+    if (old.node === "choose_gender" && old.gender === null) return newState();
+    if (!Object.hasOwn(data.playerGenders, old.gender)) return null;
+    return { ...newState(), gender: old.gender, affection: old.affection, phase: "line" };
   }
-
-  function load(fromTitle = false) {
-    let saved;
-    try {
-      saved = JSON.parse(localStorage.getItem(saveKey));
-    } catch (_) {
-      saved = null;
-    }
-    const previous = saved?.state;
-    const valid = saved?.version === data.version && previous &&
-      Object.hasOwn(data.nodes, previous.node) &&
-      (previous.gender === null || Object.hasOwn(data.playerGenders, previous.gender)) &&
-      (previous.node === data.start || previous.gender !== null) &&
-      Number.isFinite(previous.affection);
-    if (!valid) {
-      if (fromTitle) ui.titleStatus.textContent = "불러올 수 있는 저장 기록이 없어요.";
-      else notify("불러올 수 있는 저장 기록이 없어요.");
-      return;
-    }
-    state = { node: previous.node, gender: previous.gender, affection: previous.affection };
-    ui.title.hidden = true;
-    ui.dialogue.hidden = false;
-    render();
-    if (state.affection <= data.gameOver.threshold) {
-      showGameOver();
-      return;
-    }
-    notify("저장한 장면을 불러왔어요.");
+  const s = saved.state;
+  if (saved.version !== data.version || !s || !Number.isInteger(s.scene) || !Number.isFinite(s.affection)) return null;
+  const scene = data.scenes[s.scene];
+  if (!scene || !Number.isInteger(s.line) || !scene.dialogue[s.line]) return null;
+  if (s.phase === "gender") return s.gender === null ? newState() : null;
+  if (!Object.hasOwn(data.playerGenders, s.gender)) return null;
+  if (s.phase === "line" || s.phase === "choice") return s;
+  if (s.phase !== "reaction" && s.phase !== "ending") return null;
+  if (!voteKeys.includes(s.choice)) return null;
+  if (s.scene === data.scenes.length - 1) {
+    return Number.isFinite(s.beforeConfession) && typeof s.success === "boolean" ? s : null;
   }
+  return s.phase === "reaction" ? s : null;
+}
 
-  $("title-start-button").addEventListener("click", () => {
-    state = newState();
-    ui.title.hidden = true;
-    ui.dialogue.hidden = false;
-    enter(state.node);
-    ui.choices.querySelector("button")?.focus();
-  });
-  $("title-load-button").addEventListener("click", () => load(true));
-  ui.next.addEventListener("click", advance);
-  $("save-button").addEventListener("click", save);
-  $("load-button").addEventListener("click", () => load());
-  $("menu-button").addEventListener("click", showTitle);
-  $("game-over-menu-button").addEventListener("click", showTitle);
-  ui.scene.addEventListener("click", (event) => {
-    if (!ui.title.hidden || !ui.gameOver.hidden) return;
-    if (event.target.closest("button, .dialogue, .topbar, .hud")) return;
-    advance();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (!ui.title.hidden || !ui.gameOver.hidden) return;
-    if (event.key === "Enter" && event.target.tagName !== "BUTTON") advance();
-  });
-  showImage(ui.titleBackground, data.assets.title, "");
-  enter(state.node);
-})();
+function load(fromTitle = false) {
+  let saved;
+  try {
+    saved = readSave();
+  } catch {
+    saved = null;
+  }
+  if (!saved) {
+    el(fromTitle ? "title-status" : "status").textContent = "불러올 수 있는 저장 기록이 없어요.";
+    return;
+  }
+  voting.stop();
+  state = saved;
+  const { min, max } = data.affectionGauge;
+  state.affection = Math.max(min, Math.min(max, state.affection));
+  el("title-screen").hidden = true;
+  render("저장한 장면을 불러왔어요.");
+}
+
+el("title-start-button").addEventListener("click", () => {
+  state = newState();
+  el("title-screen").hidden = true;
+  render();
+  el("choices").querySelector("button").focus();
+});
+el("title-load-button").addEventListener("click", () => load(true));
+el("load-button").addEventListener("click", () => load());
+el("save-button").addEventListener("click", save);
+el("next-button").addEventListener("click", advance);
+el("menu-button").addEventListener("click", showTitle);
+el("ending-menu-button").addEventListener("click", showTitle);
+el("scene").addEventListener("click", event => {
+  if (!el("title-screen").hidden || event.target.closest("button, .dialogue, .topbar, .hud, .vote-panel")) return;
+  advance();
+});
+document.addEventListener("keydown", event => {
+  if (!el("title-screen").hidden || event.key !== "Enter" || event.target.closest("button, a, summary")) return;
+  advance();
+});
+showImage(el("title-background"), data.assets.title);
