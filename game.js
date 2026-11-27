@@ -3,6 +3,7 @@ import { voteKeys } from "./voting.js";
 
 const data = window.GAME_DATA;
 const el = id => document.getElementById(id);
+const hintDialog = el("hint-dialog");
 const saveKey = "game2.firstDate.save.v5";
 const lastSaveKey = "game2.firstDate.save.v4";
 const previousKey = "game2.firstDate.save.v3";
@@ -23,6 +24,7 @@ function stopCountdown() {
 function expireChoice() {
   stopCountdown();
   el("choice-clock").textContent = "시간 종료";
+  hintDialog.close();
   el("hint-button").disabled = true;
   if (!voting.expire()) applyChoice("timeout");
 }
@@ -46,11 +48,9 @@ function chooseInTime(key) {
 function renderHint() {
   const usedHere = state.hinted.includes(state.scene);
   const remaining = data.hintCount - state.hinted.length;
-  el("hint-button").hidden = state.phase !== "choice";
-  el("hint-button").textContent = "힌트 " + remaining + "회 남음";
-  el("hint-button").disabled = usedHere || remaining === 0;
-  el("hint-text").hidden = !usedHere || state.phase !== "choice";
-  el("hint-text").textContent = usedHere ? data.scenes[state.scene].hint : "";
+  el("hint-button").textContent = usedHere ? "힌트 다시 보기" : "힌트 " + remaining + "회 남음";
+  el("hint-button").disabled = !usedHere && remaining === 0;
+  el("hint-text").textContent = data.scenes[state.scene].hint;
 }
 
 function choiceOutcome(scene, key, score) {
@@ -145,9 +145,10 @@ function render(message = "") {
   el("scene").classList.toggle("chat-scene", Boolean(scene.chat));
   el("scene-label").textContent = phase === "epilogue" ? "Part 2 · 사귄 뒤" : scene.title;
   showImage(el("background"), scene.background, scene.title);
-  showImage(el("portrait"), !scene.chat && portrait, partner ? partner.label + " 소개팅 상대" : "");
+  showImage(el("portrait"), !scene.chat && portrait, "소개팅 상대");
   renderPhone(scene, partner, portrait, line, outcome);
   el("choice-tools").hidden = phase !== "choice";
+  el("vote-actions").hidden = phase !== "choice";
   renderHint();
   el("scene-tools").hidden = phase === "ending";
   setAffection(partner);
@@ -183,14 +184,14 @@ function render(message = "") {
       break;
     case "ending":
       el("ending-title").textContent = state.success ? data.confession.success : data.confession.failure;
-      el("ending-text").textContent = "고백 직전 호감도 " + signed(state.beforeConfession);
       el("ending-menu-button").focus();
       break;
   }
 }
 
-function applyChoice(key, source = "직접 선택") {
+function applyChoice(key) {
   if (state.phase !== "choice") return;
+  hintDialog.close();
   stopCountdown();
   voting.stop();
   const scene = data.scenes[state.scene];
@@ -206,9 +207,7 @@ function applyChoice(key, source = "직접 선택") {
   state.affection = Math.max(min, Math.min(max, previous + affection));
   state.choice = key;
   state.phase = "reaction";
-  const result = key === "timeout" ? "시간 종료" : source + " " + key;
-  render(result + " · 호감도 " + signed(state.affection - previous) + " · 현재 " + signed(state.affection));
-  el("next-button").focus();
+  render();
 }
 
 function advance() {
@@ -238,10 +237,10 @@ function advance() {
     }
   } else return;
   render();
-  if (state.phase === "line" || state.phase === "epilogue") el("next-button").focus();
 }
 
 function showTitle() {
+  hintDialog.close();
   stopCountdown();
   voting.stop();
   el("ending").hidden = true;
@@ -313,6 +312,7 @@ function load(fromTitle = false) {
     el(fromTitle ? "title-status" : "status").textContent = "불러올 수 있는 저장 기록이 없어요.";
     return;
   }
+  hintDialog.close();
   stopCountdown();
   voting.stop();
   state = saved;
@@ -324,20 +324,23 @@ function load(fromTitle = false) {
 }
 
 el("hint-button").addEventListener("click", () => {
-  if (state.phase !== "choice" || !deadline || state.hinted.length >= data.hintCount || state.hinted.includes(state.scene)) return;
+  if (state.phase !== "choice" || !deadline) return;
   if (performance.now() >= deadline) {
     expireChoice();
     return;
   }
-  state.hinted.push(state.scene);
+  if (!state.hinted.includes(state.scene)) {
+    if (state.hinted.length >= data.hintCount) return;
+    state.hinted.push(state.scene);
+  }
   renderHint();
+  hintDialog.showModal();
 });
 el("title-start-button").addEventListener("click", () => {
   state = newState();
   voting.setLobby(false);
   el("title-screen").hidden = true;
   render();
-  el("next-button").focus();
 });
 el("title-load-button").addEventListener("click", () => load(true));
 el("load-button").addEventListener("click", () => load());
@@ -347,11 +350,16 @@ el("scene-transition").addEventListener("click", advance);
 el("menu-button").addEventListener("click", showTitle);
 el("ending-menu-button").addEventListener("click", showTitle);
 el("scene").addEventListener("click", event => {
-  if (!el("title-screen").hidden || event.target.closest("button, .dialogue, .topbar, .scene-tools, .vote-panel, .phone-scene")) return;
+  if (hintDialog.open || !el("title-screen").hidden || event.target.closest("button, .dialogue, .topbar, .scene-tools, .vote-panel, .phone-scene")) return;
   advance();
 });
 document.addEventListener("keydown", event => {
-  if (!el("title-screen").hidden || event.key !== "Enter" || event.target.closest("button, a, summary")) return;
+  if (!el("title-screen").hidden || hintDialog.open || event.defaultPrevented || event.repeat) return;
+  if (event.key !== " " && event.key !== "Enter") return;
+  const control = event.target.closest("button, a, summary, input, select, textarea, [contenteditable]");
+  if (control && !(event.key === " " && control === el("next-button"))) return;
+  event.preventDefault();
+  if (event.key === " " && control === el("next-button")) control.blur();
   advance();
 });
 showImage(el("title-background"), data.assets.title);

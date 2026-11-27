@@ -7,7 +7,6 @@ export function setupHostVoting(applyChoice) {
   const count = el("audience-count");
   const roomError = el("vote-room-error");
   const invite = el("vote-invite");
-  const actions = el("vote-actions");
   const create = el("vote-room-button");
   const close = el("vote-close");
   const manualButton = el("vote-manual");
@@ -32,7 +31,8 @@ export function setupHostVoting(applyChoice) {
         : audience === undefined ? "접속 인원 확인 중" : "현재 접속 " + audience + "명";
     }
     const visible = Boolean(question && room);
-    actions.hidden = !visible;
+    close.hidden = !visible;
+    manualButton.hidden = !visible;
     close.disabled = !connected || !round?.ready || manual || closing;
     manualButton.disabled = manual;
     status.textContent = visible
@@ -97,7 +97,7 @@ export function setupHostVoting(applyChoice) {
       const qr = window.qrcode(0, "M");
       qr.addData(url.href);
       qr.make();
-      el("vote-qr").src = qr.createDataURL(5);
+      el("vote-qr").src = qr.createDataURL(10);
       el("vote-link").href = url.href;
       invite.hidden = false;
       invite.open = true;
@@ -141,7 +141,7 @@ export function setupHostVoting(applyChoice) {
       if (round !== current || manual) return;
       if (result) totals = result;
       if (result?.winner) {
-        applyChoice(result.winner, "관객 투표");
+        applyChoice(result.winner);
       } else {
         useManual(!result ? "투표가 이미 마감됐습니다. 직접 선택해 주세요."
           : result.total ? "최다 득표 동률입니다. 직접 선택해 주세요."

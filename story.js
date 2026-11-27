@@ -5,18 +5,18 @@ window.GAME_DATA = {
   choiceSeconds: 60,
   hintCount: 2,
   affectionGauge: { min: -100, max: 100 },
-  confession: { choices: ["B", "D"], minAffection: 20, success: "사귀기로 했다", failure: "사귀지 않기로 했다" },
+  confession: { choices: ["B", "D"], minAffection: 20, success: "(성공 문구 입력)", failure: "(실패 문구 입력)" },
   assets: {
     title: "assets/title-cafe.png",
     portrait: "assets/date-female.svg"
   },
-  partner: { name: "서연", color: "#ffd5ba" },
+  partner: { name: "(이름 미정)", color: "#ffd5ba" },
   timeout: { reaction: "망설이는 사이 대답할 타이밍을 놓쳤다.", speaker: "narrator", affection: 0 },
   scenes: [
     {
       id: "cafe", title: "1장 · 첫 만남", background: "assets/concepts/cafe-day.png",
       dialogue: [
-        { text: "Part 1 · 만나기까지. 토요일 오후, 카페 창가에서 메뉴판을 세 번째 넘긴다." },
+        { text: "(시작 상황 입력)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
@@ -59,7 +59,7 @@ window.GAME_DATA = {
     {
       id: "cinema", title: "3장 · 영화관", background: "assets/cinema.webp",
       dialogue: [
-        { text: "상영관 앞에서 표 두 장을 확인한다. 서연이 팝콘 통을 건넨다." },
+        { text: "상영관 앞에서 표 두 장을 확인한다. 상대가 팝콘 통을 건넨다." },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
@@ -69,11 +69,11 @@ window.GAME_DATA = {
       question: "팝콘을 집다가 손이 닿았다. 어떻게 할까?",
       hint: "가까워지고 싶은 마음을 표현할 때 상대가 편하게 거절할 여지도 남겨 보세요.",
       choices: {
-        A: { text: "자연스럽게 손을 잡는다.", reaction: "서연은 조금 놀라 천천히 손을 뺀다.", affection: -5, speaker: "narrator",
-          positive: { reaction: "서연은 손을 잡은 채 가만히 미소 짓는다.", affection: 10 } },
+        A: { text: "자연스럽게 손을 잡는다.", reaction: "상대는 조금 놀라 천천히 손을 뺀다.", affection: -5, speaker: "narrator",
+          positive: { reaction: "상대는 손을 잡은 채 가만히 미소 짓는다.", affection: 10 } },
         B: { text: "당황해서 손을 떼고 영화에 집중한다.", reaction: "상대도 별생각 없이 팝콘을 먹고 영화에 집중한다.", affection: 0, speaker: "narrator" },
-        C: { text: "“혹시 팝콘 말고 제 손 잡으려 한 거예요?”", reaction: "서연은 대답 없이 스크린으로 시선을 돌린다.", affection: -5, speaker: "narrator",
-          positive: { reaction: "서연은 작은 소리로 웃으며 팝콘 통을 내 쪽으로 밀어 준다.", affection: 5 } },
+        C: { text: "“혹시 팝콘 말고 제 손 잡으려 한 거예요?”", reaction: "상대는 대답 없이 스크린으로 시선을 돌린다.", affection: -5, speaker: "narrator",
+          positive: { reaction: "상대는 작은 소리로 웃으며 팝콘 통을 내 쪽으로 밀어 준다.", affection: 5 } },
         D: { text: "팝콘 통을 가져간다.", reaction: "기분이 상한 상대가 팝콘 통을 다시 가져간다.", affection: -10, speaker: "narrator" }
       }
     },
@@ -100,7 +100,7 @@ window.GAME_DATA = {
       }
     },
     {
-      id: "park", title: "5장 · 한강 공원", background: "assets/hangang.webp",
+      id: "park", title: "5장 · 한강 공원", background: "assets/hangang-winter.webp",
       dialogue: [
         { text: "한강에 도착하니 해가 거의 다 졌다. 잔디밭에서 버스킹 소리가 들리고, 산책로 조명이 하나씩 켜진다." },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
