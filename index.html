@@ -19,17 +19,21 @@
         <div class="topbar">
           <div class="brand"><span class="brand-mark">✦</span> 인관심 7조 과제 <small id="scene-label">첫 만남 · 카페</small></div>
         </div>
-        <div class="hud" id="affection" role="meter" aria-label="호감도" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0" hidden>
-          <img class="affection-heart" src="assets/affection-heart.png" alt="">
-          <div class="affection-content">
-            <div class="affection-head"><span id="partner-label"></span><strong id="affection-value">0</strong></div>
-            <div class="gauge-track" aria-hidden="true">
-              <span class="gauge-fill gauge-negative" id="affection-negative"></span>
-              <span class="gauge-fill gauge-positive" id="affection-positive"></span>
-              <img class="gauge-frame" src="assets/affection-gauge.svg" alt="">
+        <div class="scene-tools" id="scene-tools" hidden>
+          <div class="hud" id="affection" role="meter" aria-label="호감도" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0">
+            <img class="affection-heart" src="assets/affection-heart.png" alt="">
+            <div class="affection-content">
+              <div class="affection-head"><span id="partner-label"></span><strong id="affection-value">0</strong></div>
+              <div class="gauge-track" aria-hidden="true">
+                <span class="gauge-fill gauge-negative" id="affection-negative"></span>
+                <span class="gauge-fill gauge-positive" id="affection-positive"></span>
+                <img class="gauge-frame" src="assets/affection-gauge.svg" alt="">
+              </div>
+              <div class="gauge-labels" aria-hidden="true"><span id="affection-min">−10</span><span>0</span><span id="affection-max">+10</span></div>
             </div>
-            <div class="gauge-labels" aria-hidden="true"><span id="affection-min">−10</span><span>0</span><span id="affection-max">+10</span></div>
           </div>
+          <button type="button" id="hint-button" hidden></button>
+          <p id="hint-text" class="hint-text" role="status" hidden></p>
         </div>
         <div class="phone-scene" id="phone-scene" hidden>
           <header class="phone-header">
@@ -53,15 +57,9 @@
         <section class="dialogue" id="dialogue" hidden>
           <div class="speaker" id="speaker"></div>
           <p class="line" id="line" aria-live="polite"></p>
-          <div class="thoughts" id="thoughts" hidden>
-            <p><strong>내 속마음</strong><span id="player-thought"></span></p>
-            <p><strong>상대의 속마음</strong><span id="partner-thought"></span></p>
-          </div>
           <div class="choice-tools" id="choice-tools" hidden>
             <span id="choice-clock" role="timer" aria-label="남은 시간"></span>
-            <button type="button" id="hint-button"></button>
           </div>
-          <p id="hint-text" class="hint-text" role="status" hidden></p>
           <div class="choices" id="choices"></div>
           <div class="vote-actions" id="vote-actions" hidden>
             <button id="vote-close" type="button">투표 마감</button>
@@ -78,6 +76,10 @@
             <button class="next" id="next-button" type="button">다음 <span aria-hidden="true">›</span></button>
           </div>
         </section>
+        <button type="button" class="scene-transition" id="scene-transition" aria-describedby="transition-instructions" hidden>
+          <span id="transition-line"></span>
+        </button>
+        <span id="transition-instructions" class="visually-hidden">눌러서 다음 장면으로 이동</span>
         <section class="title-screen" id="title-screen" aria-label="시작 화면">
           <img class="title-background" id="title-background" alt="">
           <div class="title-content">

@@ -1,58 +1,53 @@
 // 대사, 선택지, 호감도, 힌트는 여기서 수정합니다.
 window.GAME_DATA = {
-  version: 4,
+  version: 5,
   title: "인관심 7조 과제",
-  choiceSeconds: 10,
+  choiceSeconds: 60,
   hintCount: 2,
   affectionGauge: { min: -100, max: 100 },
   confession: { choices: ["B", "D"], minAffection: 20, success: "사귀기로 했다", failure: "사귀지 않기로 했다" },
   assets: {
     title: "assets/title-cafe.png",
-    portraits: { female: "assets/date-female.svg", male: "assets/date-male.svg" }
+    portrait: "assets/date-female.svg"
   },
-  playerGenders: {
-    male: { label: "남성", partner: "female" },
-    female: { label: "여성", partner: "male" }
-  },
-  partners: {
-    female: { name: "서연", label: "여성", color: "#ffd5ba" },
-    male: { name: "지우", label: "남성", color: "#c7ddff" }
-  },
+  partner: { name: "서연", color: "#ffd5ba" },
   timeout: { reaction: "망설이는 사이 대답할 타이밍을 놓쳤다.", speaker: "narrator", affection: 0 },
   scenes: [
     {
       id: "cafe", title: "1장 · 첫 만남", background: "assets/concepts/cafe-day.png",
       dialogue: [
         { text: "Part 1 · 만나기까지. 토요일 오후, 카페 창가에서 메뉴판을 세 번째 넘긴다." },
-        { speaker: "player", text: "여기 맞으시죠? 저도 방금 왔어요." },
-        { speaker: "partner", text: "다행이다. 밖에서 두 바퀴 돌았어요. 이런 자리는 좀 긴장돼요." },
-        { speaker: "player", text: "저도요. 사실 무슨 말을 할지 연습했는데 지금 하나도 기억이 안 나요." },
-        { speaker: "partner", text: "그럼 연습한 말 말고 요즘 자주 하는 얘기부터 해요. 저는 혼자 영화 보러 가는 걸 좋아해요." },
+        { speaker: "player", text: "(대사를 넣어주세요)" },
+        { speaker: "partner", text: "(대사를 넣어주세요)" },
+        { speaker: "player", text: "(대사를 넣어주세요)" },
+        { speaker: "partner", text: "(대사를 넣어주세요)" },
+        { speaker: "player", text: "(대사를 넣어주세요)" },
+        { speaker: "partner", text: "(대사를 넣어주세요)" },
         { text: "분위기가 한결 편해질 때쯤, 상대가 컵을 옮기다가 내 옷에 음료를 쏟는다." },
         { speaker: "partner", text: "어떡해요, 옷에 다 묻었어요. 정말 죄송해요." }
       ],
+      transition: "카페를 나서기 전 둘은 연락처를 교환했다. 집에 돌아오자 영화 얘기가 떠올라 메시지를 보냈다.",
       question: "음료가 옷에 묻었다. 어떻게 반응할까?",
-      thoughts: ["나도 놀랐지만 상대는 더 당황한 것 같다.", "첫 만남인데 분위기를 다 망친 것 같아."],
       hint: "옷이 젖어 난처한 내 감정과 상대가 실수했다는 사실을 구분해 보세요.",
       choices: {
         A: { text: "“아니, 좀 조심하시지… 이거 비싼 옷인데.”", reaction: "아… 정말 죄송해요. 일부러 그런 건 아닌데… 그렇게 말씀하시니까 좀 당황스럽네요.", affection: -10 },
         B: { text: "“잠깐만요. 제가 화장실 가서 이거 빨아올게요.”", reaction: "네…? 지금요? 그럼 옷은 벗고 가시는 거예요…?", affection: -5 },
         C: { text: "“잠깐만요. 아직 마실 수 있어요.” 쏟아진 음료를 빨대로 빨아들인다.", reaction: "어…? 아니… 제가 새로 사드릴게요… 제발 그만하세요…", affection: -5 },
-        D: { text: "“괜찮아요. 어차피 오늘 옷 세탁하려고 했거든요. 덕분에 미리 불려놓네요.”", reaction: "아, 진짜 죄송한데 너무 웃겨요. 그렇게 말씀해 주시니까 마음이 좀 놓이네요. 감사합니다!", affection: 10, thought: "긴장이 좀 풀렸다. 고마워." }
+        D: { text: "“괜찮아요. 어차피 오늘 옷 세탁하려고 했거든요. 덕분에 미리 불려놓네요.”", reaction: "아, 진짜 죄송한데 너무 웃겨요. 그렇게 말씀해 주시니까 마음이 좀 놓이네요. 감사합니다!", affection: 10 }
       }
     },
     {
       id: "movie-dm", title: "2장 · 영화 고르기", chat: "토요일 저녁",
       dialogue: [
-        { text: "헤어질 때 연락처를 교환했다. 집에 도착해 카페에서 끝내지 못한 영화 이야기를 꺼냈다." },
+        { text: "카페에서 들었던 영화 제목이 기억나지 않아 휴대폰을 들었다." },
         { speaker: "player", text: "오늘 이야기한 영화 제목이 뭐였지? 집에 와서도 궁금하더라." },
         { text: "한동안 답장이 오지 않는다. 보낸 말을 몇 번 다시 읽다가 휴대폰을 뒤집어 놓았다.", receipt: "답장을 기다리는 중" },
         { speaker: "partner", text: "이제 봤어. 집에 가는 길에 휴대폰을 거의 못 봤어. 제목은 파란 계절이야." },
         { speaker: "player", text: "나도 듣고 보니까 영화관 가고 싶어졌어. 주말에 시간 되면 같이 갈래?" },
         { speaker: "partner", text: "좋아. 어떤 영화 볼까?" }
       ],
+      transition: "둘은 메시지를 주고받으며 함께 볼 영화와 시간을 정했다. 주말이 되자 영화관에서 다시 만났다.",
       question: "어떤 영화로 약속을 잡을까?",
-      thoughts: ["답이 늦길래 괜히 혼자 의미를 붙였네.", "내가 고른 영화가 재미없을까 봐 고민된다."],
       hint: "취향을 하나 먼저 이야기하고 상대가 좋아하는 것도 물어보세요.",
       choices: {
         A: { text: "“너는 어떤 장르 좋아해? 우리 둘 다 재밌게 볼 만한 걸로 고르자!”", reaction: "오 좋아! 난 스릴러나 로맨스 좋아하는데 괜찮아?", affection: 10 },
@@ -64,40 +59,41 @@ window.GAME_DATA = {
     {
       id: "cinema", title: "3장 · 영화관", background: "assets/cinema.webp",
       dialogue: [
-        { text: "결국 둘 다 갈 수 있는 시간대의 영화로 정했다. 상영관 앞에서 표 두 장을 확인한다." },
+        { text: "상영관 앞에서 표 두 장을 확인한다. 서연이 팝콘 통을 건넨다." },
         { speaker: "partner", text: "나 영화 볼 때 팝콘 엄청 빨리 먹는데, 놀라지 마." },
         { speaker: "player", text: "나는 중요한 장면에서 꼭 옆 사람 표정부터 봐. 혼자 보면 그게 좀 아쉽더라." },
         { speaker: "partner", text: "그럼 무서운 장면에서는 내 표정 보지 마. 다 티 나니까." },
         { text: "영화가 중반을 넘긴다. 팝콘 통에 동시에 손을 넣는 순간 손끝이 닿는다." }
       ],
+      transition: "영화가 끝난 뒤 둘은 다음 주말에 한강을 걷기로 했다. 며칠 뒤, 먼저 안부 메시지를 보냈다.",
       question: "팝콘을 집다가 손이 닿았다. 어떻게 할까?",
-      thoughts: ["이런 순간에는 괜히 뭘 해야 할 것 같다.", "아직 우리가 얼마나 가까운지 잘 모르겠어."],
       hint: "가까워지고 싶은 마음을 표현할 때 상대가 편하게 거절할 여지도 남겨 보세요.",
       choices: {
-        A: { text: "자연스럽게 손을 잡는다.", reaction: "아직 두 번째 만남인데 조금 부담스럽다.", affection: -5, speaker: "thought",
-          positive: { reaction: "이 사람도 나한테 관심이 있나 보다.", affection: 10 } },
+        A: { text: "자연스럽게 손을 잡는다.", reaction: "서연은 조금 놀라 천천히 손을 뺀다.", affection: -5, speaker: "narrator",
+          positive: { reaction: "서연은 손을 잡은 채 가만히 미소 짓는다.", affection: 10 } },
         B: { text: "당황해서 손을 떼고 영화에 집중한다.", reaction: "상대도 별생각 없이 팝콘을 먹고 영화에 집중한다.", affection: 0, speaker: "narrator" },
-        C: { text: "“혹시 팝콘 말고 제 손 잡으려 한 거예요?”", reaction: "왜 저래? 재미없어.", affection: -5, speaker: "thought",
-          positive: { reaction: "센스 있네. 나한테 관심 있나 봐.", affection: 5 } },
+        C: { text: "“혹시 팝콘 말고 제 손 잡으려 한 거예요?”", reaction: "서연은 대답 없이 스크린으로 시선을 돌린다.", affection: -5, speaker: "narrator",
+          positive: { reaction: "서연은 작은 소리로 웃으며 팝콘 통을 내 쪽으로 밀어 준다.", affection: 5 } },
         D: { text: "팝콘 통을 가져간다.", reaction: "기분이 상한 상대가 팝콘 통을 다시 가져간다.", affection: -10, speaker: "narrator" }
       }
     },
     {
       id: "dm", title: "4장 · 읽지 않은 메시지", chat: "며칠 뒤, 저녁",
       dialogue: [
-        { text: "영화가 끝난 뒤 한강에서 다시 만나기로 했다. 며칠 뒤, 평소처럼 먼저 메시지를 보낸다." },
+        { text: "저녁 무렵, 휴대폰을 열자 주말 약속을 잡았던 대화가 보인다." },
         { speaker: "partner", text: "주말엔 한강에서 보자.", chatOnly: true },
         { speaker: "player", text: "뭐 해? 오늘 좀 어땠어?" },
         { text: "저녁을 먹고 돌아와도 메시지는 읽지 않은 상태다. 아까까지만 해도 별일 아니라고 생각했다.", receipt: "읽지 않음" },
         { text: "답장을 재촉하고 싶다. 예전에 아무 설명 없이 연락이 끊겨 서운했던 일이 자꾸 떠오른다.", receipt: "읽지 않음" },
         { text: "한강 약속은 이미 잡혀 있다. 지금은 상대의 사정을 확인하고 싶은 건지, 내 마음을 진정시키고 싶은 건지 잠깐 생각한다.", receipt: "읽지 않음" }
       ],
+      transition: "약속한 주말이 되었다. 둘은 저녁 무렵 한강 산책로에서 만났다.",
+      blockedTransition: "연락은 끊겼지만, 이미 잡아 둔 한강 약속에 두 사람 모두 나왔다.",
       question: "메시지를 아직 읽지 않았다. 어떻게 할까?",
-      thoughts: ["답이 늦으니 내가 뭘 잘못했나 싶다.", "일에 집중하느라 휴대폰을 가방에 넣어 뒀다. 나중에 여유가 생기면 답하고 싶어."],
       hint: "나 전달법을 써 보세요. 상대의 의도를 단정하기 전에 내가 느낀 감정과 바라는 점을 말하는 방법입니다.",
       choices: {
         A: { text: "“뭐 하냐고 물어봤는데 왜 답이 없어? 바빠?”", reaction: "아 미안, 지금 좀 바빠서 못 봤어! 너는 뭐 해?", affection: 10 },
-        B: { text: "“아니 왜 안 읽어? 내 연락 씹는 거야?”", reaction: "뭐야… 나도 바쁠 수 있지. 왜 갑자기 화내? 너 차단.", affection: -40, thought: "내가 일부러 그랬다고 이미 정해 버렸네." },
+        B: { text: "“아니 왜 안 읽어? 내 연락 씹는 거야?”", reaction: "뭐야… 나도 바쁠 수 있지. 왜 갑자기 화내? 너 차단.", affection: -40 },
         C: { text: "답장이 올 때까지 가만히 기다린다.", reaction: "미안, 이제 봤어! 뭐 하고 있었어?", affection: 0 },
         D: { text: "답장이 없자 바로 전화를 건다.", reaction: "여보세요? 무슨 일 있어? 갑자기 전화해서 놀랐네.", affection: -5, channel: "call",
           positive: { reaction: "여보세요? 전화 와서 놀랐어. 걱정했구나. 아직 바빠서 이따 답장할게.", affection: -5 } }
@@ -117,8 +113,8 @@ window.GAME_DATA = {
         "메시지를 차단당한 뒤, 이미 약속했던 한강에 나갔다. 상대가 할 얘기가 있다며 잠깐 걸음을 멈췄다.",
         "“오늘은 지난번 얘기를 정리하러 왔어. 네가 화부터 내니까 대화를 계속하기 힘들더라.”"
       ],
+      transition: "한강에서 서로의 마음을 확인한 뒤 둘은 연인이 됐다. 몇 주 후, 다시 함께 영화를 보기로 했다.",
       question: "어디에서, 어떤 방식으로 마음을 전할까?",
-      thoughts: ["거절이 무섭지만 내 마음을 말해 보고 싶다.", "둘이 조용히 이야기할 수 있으면 좋겠다."],
       hint: "상대가 자신의 속도로 대답할 수 있는 시간과 장소를 떠올려 보세요.",
       choices: {
         A: { text: "친구와 지인들을 불러 모아 공개 고백한다.", reaction: "상대는 쏟아지는 시선을 피해 얼굴을 가리고 자리를 떠난다.", affection: 0, speaker: "narrator" },

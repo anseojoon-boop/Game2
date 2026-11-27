@@ -3,10 +3,11 @@ import { voteKeys } from "./voting.js";
 
 const data = window.GAME_DATA;
 const el = id => document.getElementById(id);
-const saveKey = "game2.firstDate.save.v4";
+const saveKey = "game2.firstDate.save.v5";
+const lastSaveKey = "game2.firstDate.save.v4";
 const previousKey = "game2.firstDate.save.v3";
 const legacyKey = "game2.firstDate.save.v2";
-const newState = () => ({ scene: 0, gender: null, affection: 0, phase: "gender", line: 0, hinted: [] });
+const newState = () => ({ scene: 0, affection: 0, phase: "line", line: 0, hinted: [] });
 let state = newState();
 const voting = setupHostVoting(applyChoice);
 document.title = data.title;
@@ -44,6 +45,7 @@ function chooseInTime(key) {
 function renderHint() {
   const usedHere = state.hinted.includes(state.scene);
   const remaining = data.hintCount - state.hinted.length;
+  el("hint-button").hidden = state.phase !== "choice";
   el("hint-button").textContent = "힌트 " + remaining + "회 남음";
   el("hint-button").disabled = usedHere || remaining === 0;
   el("hint-text").hidden = !usedHere || state.phase !== "choice";
@@ -93,9 +95,7 @@ function showImage(element, path, alt = "") {
 function setAffection(partner) {
   const meter = el("affection");
   const { min, max } = data.affectionGauge;
-  meter.hidden = !partner;
-  if (!partner) return;
-  el("partner-label").textContent = partner.label + " 상대 · " + partner.name;
+  el("partner-label").textContent = partner.name;
   el("affection-value").textContent = signed(state.affection);
   el("affection-positive").style.width = Math.max(0, state.affection) / max * 50 + "%";
   el("affection-negative").style.width = Math.max(0, -state.affection) / -min * 50 + "%";
@@ -127,13 +127,19 @@ function addChoice(label, handler, key) {
 function render(message = "") {
   const scene = data.scenes[state.scene];
   const phase = state.phase;
-  const partnerId = data.playerGenders[state.gender]?.partner;
-  const partner = data.partners[partnerId];
-  const portrait = data.assets.portraits[partnerId];
+  const transition = el("scene-transition");
+  transition.hidden = phase !== "transition";
+  if (phase === "transition") {
+    el("transition-line").textContent = state.blocked && scene.blockedTransition
+      ? scene.blockedTransition : scene.transition;
+    transition.focus();
+    return;
+  }
+  const partner = data.partner;
+  const portrait = data.assets.portrait;
   const line = phase === "epilogue" ? data.epilogue[state.line] : scene.dialogue[state.line];
   const outcome = phase === "reaction" ? choiceOutcome(scene, state.choice, state.beforeChoice) : null;
   const speaker = outcome ? outcome.speaker ?? "partner" : line.speaker;
-  const thinking = phase === "choice" || phase === "reaction";
   el("scene").dataset.setting = scene.id;
   el("scene").classList.toggle("chat-scene", Boolean(scene.chat));
   el("scene-label").textContent = phase === "epilogue" ? "Part 2 · 사귄 뒤" : scene.title;
@@ -142,16 +148,11 @@ function render(message = "") {
   renderPhone(scene, partner, portrait, line, outcome);
   el("choice-tools").hidden = phase !== "choice";
   renderHint();
-  el("thoughts").hidden = !thinking;
-  el("player-thought").textContent = phase === "reaction"
-    ? state.choice === "timeout" ? "다음엔 조금 더 일찍 내 마음을 표현하고 싶어." : "내 선택을 상대는 어떻게 받아들였을까?"
-    : scene.thoughts[0];
-  el("partner-thought").textContent = outcome?.thought ?? (speaker === "thought" ? outcome.reaction : scene.thoughts[1]);
+  el("scene-tools").hidden = phase === "ending";
   setAffection(partner);
   el("dialogue").hidden = phase === "ending";
   el("ending").hidden = phase !== "ending";
   el("choices").replaceChildren();
-  el("choices").className = "choices " + (phase === "gender" ? "gender-options" : "letter-options");
   el("dialogue").classList.toggle("choice-mode", phase === "choice");
   el("next-button").hidden = phase !== "line" && phase !== "reaction" && phase !== "epilogue";
   const lastChapter = state.scene === data.scenes.length - 1;
@@ -164,17 +165,6 @@ function render(message = "") {
   el("status").textContent = message;
 
   switch (phase) {
-    case "gender":
-      el("line").textContent = "본인의 성별을 선택하세요.";
-      for (const [gender, option] of Object.entries(data.playerGenders)) {
-        addChoice(option.label, () => {
-          state.gender = gender;
-          state.phase = "line";
-          render();
-          el("next-button").focus();
-        });
-      }
-      break;
     case "line":
     case "epilogue":
       el("line").textContent = scene.id === "park" && state.blocked && phase === "line"
@@ -188,8 +178,7 @@ function render(message = "") {
       startCountdown();
       break;
     case "reaction":
-      el("line").textContent = state.success && outcome.accepted ? outcome.accepted
-        : speaker === "thought" ? scene.choices[state.choice].text : outcome.reaction;
+      el("line").textContent = state.success && outcome.accepted ? outcome.accepted : outcome.reaction;
       break;
     case "ending":
       el("ending-title").textContent = state.success ? data.confession.success : data.confession.failure;
@@ -230,13 +219,13 @@ function advance() {
     }
     else state.phase = "choice";
   } else if (state.phase === "reaction") {
+    state.phase = state.scene === data.scenes.length - 1 && !state.success ? "ending" : "transition";
+    state.line = 0;
+  } else if (state.phase === "transition") {
     if (state.scene === data.scenes.length - 1) {
-      state.phase = state.success ? "epilogue" : "ending";
-      state.line = 0;
-    }
-    else {
+      state.phase = "epilogue";
+    } else {
       state.scene++;
-      state.line = 0;
       state.phase = "line";
       delete state.choice;
     }
@@ -248,6 +237,7 @@ function advance() {
     }
   } else return;
   render();
+  if (state.phase === "line" || state.phase === "epilogue") el("next-button").focus();
 }
 
 function showTitle() {
@@ -255,6 +245,8 @@ function showTitle() {
   voting.stop();
   el("ending").hidden = true;
   el("dialogue").hidden = true;
+  el("scene-transition").hidden = true;
+  el("scene-tools").hidden = true;
   el("title-status").textContent = "";
   el("title-screen").hidden = false;
   el("title-start-button").focus();
@@ -270,30 +262,33 @@ function save() {
 }
 
 function readSave() {
-  const saved = JSON.parse(localStorage.getItem(saveKey));
+  const saved = JSON.parse(localStorage.getItem(saveKey) ?? localStorage.getItem(lastSaveKey));
   if (!saved) {
     const previousSave = JSON.parse(localStorage.getItem(previousKey));
     const previous = previousSave?.state;
     if (previousSave?.version === 3 && previous && Number.isFinite(previous.affection)) {
       if (previous.phase === "gender" && previous.gender === null) return newState();
-      if (Object.hasOwn(data.playerGenders, previous.gender) && data.scenes[previous.scene]) {
-        return { ...newState(), scene: previous.scene, gender: previous.gender, affection: previous.affection, phase: "line" };
+      if (["male", "female"].includes(previous.gender) && data.scenes[previous.scene]) {
+        return { ...newState(), scene: previous.scene, affection: previous.affection };
       }
     }
     const legacy = JSON.parse(localStorage.getItem(legacyKey));
     const old = legacy?.state;
     if (legacy?.version !== 2 || !old || !Number.isFinite(old.affection)) return null;
     if (old.node === "choose_gender" && old.gender === null) return newState();
-    if (!Object.hasOwn(data.playerGenders, old.gender)) return null;
-    return { ...newState(), gender: old.gender, affection: old.affection, phase: "line" };
+    if (!["male", "female"].includes(old.gender)) return null;
+    return { ...newState(), affection: old.affection };
   }
   const s = saved.state;
-  if (saved.version !== data.version || !s || !Number.isInteger(s.scene) || !Number.isFinite(s.affection)) return null;
+  if (![4, data.version].includes(saved.version) || !s || !Number.isInteger(s.scene) || !Number.isFinite(s.affection)) return null;
   const scene = data.scenes[s.scene];
   const lines = s.phase === "epilogue" ? data.epilogue : scene?.dialogue;
   if (!scene || !Number.isInteger(s.line) || !lines[s.line]) return null;
-  if (s.phase === "gender") return s.gender === null ? newState() : null;
-  if (!Object.hasOwn(data.playerGenders, s.gender)) return null;
+  if (saved.version === 4 && s.phase === "gender") return newState();
+  if (saved.version === 4 && s.scene === 0 && s.phase === "line" && s.line >= 5) {
+    s.line += 2;
+  }
+  delete s.gender;
   if (!Array.isArray(s.hinted) || s.hinted.length > data.hintCount) return null;
   if (s.phase === "line" || s.phase === "choice") return s;
   if (s.phase !== "reaction" && s.phase !== "ending" && s.phase !== "epilogue") return null;
@@ -338,16 +333,17 @@ el("title-start-button").addEventListener("click", () => {
   state = newState();
   el("title-screen").hidden = true;
   render();
-  el("choices").querySelector("button").focus();
+  el("next-button").focus();
 });
 el("title-load-button").addEventListener("click", () => load(true));
 el("load-button").addEventListener("click", () => load());
 el("save-button").addEventListener("click", save);
 el("next-button").addEventListener("click", advance);
+el("scene-transition").addEventListener("click", advance);
 el("menu-button").addEventListener("click", showTitle);
 el("ending-menu-button").addEventListener("click", showTitle);
 el("scene").addEventListener("click", event => {
-  if (!el("title-screen").hidden || event.target.closest("button, .dialogue, .topbar, .hud, .vote-panel, .phone-scene")) return;
+  if (!el("title-screen").hidden || event.target.closest("button, .dialogue, .topbar, .scene-tools, .vote-panel, .phone-scene")) return;
   advance();
 });
 document.addEventListener("keydown", event => {
