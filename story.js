@@ -1,4 +1,6 @@
 // 대사, 선택지, 호감도, 힌트는 여기서 수정합니다.
+// 대사에 expression: "smile" / "sad" / "angry"를 넣으면 해당 줄에서 표정이 바뀝니다.
+// cutscene은 해당 대사나 선택지 반응보다 먼저 표시합니다.
 window.GAME_DATA = {
   version: 5,
   title: "인관심 7조 과제",
@@ -8,7 +10,28 @@ window.GAME_DATA = {
   confession: { choices: ["B", "D"], minAffection: 20, success: "(성공 문구 입력)", failure: "(실패 문구 입력)" },
   assets: {
     title: "assets/title-cafe.png",
-    portrait: "assets/date-female.svg"
+    portraits: {
+      neutral: "assets/characters/neutral.webp",
+      smile: "assets/characters/smile.webp",
+      sad: "assets/characters/sad.webp",
+      angry: "assets/characters/angry.webp"
+    },
+    avatars: {
+      player: "assets/characters/player-avatar.webp",
+      partner: "assets/characters/partner-avatar.webp"
+    },
+    cutscenes: {
+      greeting: { image: "assets/cutscenes/greeting.webp", alt: "카페에서 두 사람이 인사를 나눈다." },
+      spill: { image: "assets/cutscenes/spill.webp", alt: "카페에서 음료가 옷에 쏟아진다." },
+      spillApology: { image: "assets/cutscenes/spill-apology.webp", alt: "상대가 당황한 표정으로 사과한다." },
+      spillSurprise: { image: "assets/cutscenes/spill-surprise.webp", alt: "상대가 놀라 손을 입 가까이 가져간다." },
+      spillFlustered: { image: "assets/cutscenes/spill-flustered.webp", alt: "상대가 난처한 표정으로 두 손을 든다." },
+      spillLaugh: { image: "assets/cutscenes/spill-laugh.webp", alt: "상대가 긴장을 풀고 웃는다." },
+      popcorn: { image: "assets/cutscenes/popcorn.webp", alt: "영화관에서 팝콘에 손을 뻗다가 두 사람의 손이 닿는다." },
+      unread: { image: "assets/cutscenes/unread.webp", alt: "상대가 집에서 휴대폰을 확인한다." },
+      riverside: { image: "assets/cutscenes/riverside.webp", alt: "두 사람이 눈 내린 한강 산책로의 가로등 아래 서 있다." },
+      reunion: { image: "assets/cutscenes/reunion.webp", alt: "두 사람이 영화관 앞에서 다시 만나 이야기를 나눈다." }
+    }
   },
   partner: { name: "(이름 미정)", color: "#ffd5ba" },
   timeout: { reaction: "망설이는 사이 대답할 타이밍을 놓쳤다.", speaker: "narrator", affection: 0 },
@@ -16,24 +39,24 @@ window.GAME_DATA = {
     {
       id: "cafe", title: "1장 · 첫 만남", background: "assets/concepts/cafe-day.png",
       dialogue: [
-        { text: "(시작 상황 입력)" },
+        { text: "(시작 상황 입력)", cutscene: "greeting" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
-        { text: "분위기가 한결 편해질 때쯤, 상대가 컵을 옮기다가 내 옷에 음료를 쏟는다." },
+        { text: "분위기가 한결 편해질 때쯤, 상대가 컵을 옮기다가 내 옷에 음료를 쏟는다.", cutscene: "spill" },
         { speaker: "partner", text: "(대사를 넣어주세요)" }
       ],
       transition: "(상황 설명 입력)",
       question: "음료가 옷에 묻었다. 어떻게 반응할까?",
       hint: "(힌트 입력)",
       choices: {
-        A: { text: "“아니, 좀 조심하시지… 이거 비싼 옷인데.”", reaction: "(대사를 넣어주세요)", affection: -10 },
-        B: { text: "“잠깐만요. 제가 화장실 가서 이거 빨아올게요.”", reaction: "(대사를 넣어주세요)", affection: -5 },
-        C: { text: "“잠깐만요. 아직 마실 수 있어요.” 쏟아진 음료를 빨대로 빨아들인다.", reaction: "(대사를 넣어주세요)", affection: -5 },
-        D: { text: "“괜찮아요. 어차피 오늘 옷 세탁하려고 했거든요. 덕분에 미리 불려놓네요.”", reaction: "(대사를 넣어주세요)", affection: 10 }
+        A: { text: "“아니, 좀 조심하시지… 이거 비싼 옷인데.”", cutscene: "spillApology", reaction: "(대사를 넣어주세요)", affection: -10 },
+        B: { text: "“잠깐만요. 제가 화장실 가서 이거 빨아올게요.”", cutscene: "spillSurprise", reaction: "(대사를 넣어주세요)", affection: -5 },
+        C: { text: "“잠깐만요. 아직 마실 수 있어요.” 쏟아진 음료를 빨대로 빨아들인다.", cutscene: "spillFlustered", reaction: "(대사를 넣어주세요)", affection: -5 },
+        D: { text: "“괜찮아요. 어차피 오늘 옷 세탁하려고 했거든요. 덕분에 미리 불려놓네요.”", cutscene: "spillLaugh", reaction: "(대사를 넣어주세요)", affection: 10 }
       }
     },
     {
@@ -63,7 +86,7 @@ window.GAME_DATA = {
         { speaker: "partner", text: "(대사를 넣어주세요)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
-        { text: "영화가 중반을 넘긴다. 팝콘 통에 동시에 손을 넣는 순간 손끝이 닿는다." }
+        { text: "영화가 중반을 넘긴다. 팝콘 통에 동시에 손을 넣는 순간 손끝이 닿는다.", cutscene: "popcorn" }
       ],
       transition: "(상황 설명 입력)",
       question: "팝콘을 집다가 손이 닿았다. 어떻게 할까?",
@@ -83,7 +106,7 @@ window.GAME_DATA = {
         { text: "(4장 시작 상황 입력)" },
         { speaker: "partner", text: "(대사를 넣어주세요)", chatOnly: true },
         { speaker: "player", text: "(대사를 넣어주세요)" },
-        { text: "저녁을 먹고 돌아와도 메시지는 읽지 않은 상태다. 아까까지만 해도 별일 아니라고 생각했다.", receipt: "읽지 않음" },
+        { text: "저녁을 먹고 돌아와도 메시지는 읽지 않은 상태다. 아까까지만 해도 별일 아니라고 생각했다.", cutscene: "unread", receipt: "읽지 않음" },
         { text: "답장을 재촉하고 싶다. 예전에 아무 설명 없이 연락이 끊겨 서운했던 일이 자꾸 떠오른다.", receipt: "읽지 않음" },
         { text: "한강 약속은 이미 잡혀 있다. 지금은 상대의 사정을 확인하고 싶은 건지, 내 마음을 진정시키고 싶은 건지 잠깐 생각한다.", receipt: "읽지 않음" }
       ],
@@ -102,7 +125,7 @@ window.GAME_DATA = {
     {
       id: "park", title: "5장 · 한강 공원", background: "assets/hangang-winter.webp",
       dialogue: [
-        { text: "(5장 시작 상황 입력)" },
+        { text: "(5장 시작 상황 입력)", cutscene: "riverside" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" },
@@ -125,7 +148,7 @@ window.GAME_DATA = {
     }
   ],
   epilogue: [
-    { text: "몇 주 뒤. 연인이 된 둘은 함께 영화를 보기로 했지만, 한 사람은 약속 장소에 늦고 다른 사람은 한참을 기다린다." },
+    { text: "몇 주 뒤. 연인이 된 둘은 함께 영화를 보기로 했지만, 한 사람은 약속 장소에 늦고 다른 사람은 한참을 기다린다.", cutscene: "reunion" },
     { speaker: "player", text: "(대사를 넣어주세요)" },
     { speaker: "partner", text: "(대사를 넣어주세요)" },
     { speaker: "player", text: "(대사를 넣어주세요)" },

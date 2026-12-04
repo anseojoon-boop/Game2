@@ -190,3 +190,36 @@ button:focus-visible { outline: 3px solid #ffe3a9; outline-offset: 3px; }
 
 .title-screen:has(#vote-invite[open]) { padding-top: clamp(16px, 4vh, 42px); }
 #lobby-vote:has(.vote-panel:not([hidden])) + .title-menu { margin-top: 16px; }
+
+/* The chat palette follows the game's rose-toned artwork. */
+.scene.chat-scene { background: radial-gradient(ellipse at 50% 35%, #a46e7a, #36232e 80%); }
+.phone-scene { width: min(100%, 410px); color: #432a33; border-color: #f8d9dd; background: #f9e2e5; }
+.phone-header { background: #ffecef; border-color: #edc6ce; }
+.phone-header span { color: #79535e; }
+.phone-header .phone-header-heart { margin-left: auto; font-size: 25px; color: #9f5365; }
+.phone-header img, .message-row img { border: 2px solid #fff5f4; object-fit: cover; }
+.phone-thread {
+  background: radial-gradient(ellipse at 94% 1%, #fff1f2aa 0 19%, transparent 19.5%),
+    radial-gradient(ellipse at 2% 100%, #fff0f288 0 24%, transparent 24.5%),
+    linear-gradient(155deg, #efd0d8, #fae5e8 52%, #f3d2db);
+}
+.phone-thread time, #phone-status { color: #754e5b; }
+.message-row { display: flex; align-items: end; gap: 7px; max-width: 94%; }
+.message-row img { width: 30px; height: 30px; flex: none; border-radius: 50%; }
+#phone-messages .message-row p { max-width: none; }
+.message-in { align-self: start; background: none; }
+.message-in p { background: #fff4f2; border-radius: 14px 14px 14px 4px; }
+.message-out { align-self: end; flex-direction: row-reverse; background: none; }
+.message-out p { background: #a9586c; border-radius: 14px 14px 4px 14px; }
+.event-cutscene {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center;
+  width: 100%; padding: 14px; border: 0; color: #fff7f3; background: #19131a;
+}
+.event-cutscene[hidden] { display: none; }
+.event-cutscene img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.event-cutscene span {
+  position: absolute; right: clamp(16px, 4vw, 42px); bottom: clamp(16px, 4vw, 34px);
+  padding: 7px 13px; border-radius: 9px; background: #322736e8; font-weight: 700;
+}
+.event-cutscene:focus-visible { outline-offset: -4px; }
+.scene:has(.event-cutscene:not([hidden])) > :not(.event-cutscene) { visibility: hidden; }

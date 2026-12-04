@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>인관심 7조 과제</title>
-    <link rel="stylesheet" href="style.css">
-    <script defer src="story.js?v=dcc8979b0dc3"></script>
+    <link rel="stylesheet" href="style.css?v=e0503e6a66c0">
+    <script defer src="story.js?v=231a56e1a0fc"></script>
     <script defer src="firebase-config.js"></script>
     <script defer src="vendor/qrcode.js"></script>
-    <script type="module" src="game.js"></script>
+    <script type="module" src="game.js?v=905913a8aaa5"></script>
   </head>
   <body>
     <main class="game" id="game">
@@ -37,6 +37,7 @@
           <header class="phone-header">
             <img id="phone-avatar" alt="">
             <div><strong id="phone-contact"></strong><span id="phone-kind">메시지</span></div>
+            <span class="phone-header-heart" aria-hidden="true">♡</span>
           </header>
           <div class="phone-thread" tabindex="0" aria-label="대화 내역">
             <time id="phone-time"></time>
@@ -84,6 +85,10 @@
           </header>
           <p id="hint-text"></p>
         </dialog>
+        <button type="button" class="event-cutscene" id="event-cutscene" aria-label="이벤트 그림 닫고 계속하기" hidden>
+          <img id="event-art" alt="">
+          <span>계속 ›</span>
+        </button>
         <button type="button" class="scene-transition" id="scene-transition" aria-describedby="transition-instructions" hidden>
           <span id="transition-line"></span>
         </button>
