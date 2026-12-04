@@ -75,10 +75,10 @@ window.GAME_DATA = {
     {
       id: "movie-dm", title: "2장 · 영화 고르기", chat: "토요일 저녁",
       dialogue: [
-        { text: "(2장 시작 상황 입력)" },
+        { text: "(2장 시작 상황 입력)", cutscene: "movieMessages" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { text: "한동안 답장이 오지 않는다. 보낸 말을 몇 번 다시 읽다가 휴대폰을 뒤집어 놓았다.", receipt: "답장을 기다리는 중" },
-        { speaker: "partner", text: "(대사를 넣어주세요)", cutscene: "movieMessages" },
+        { speaker: "partner", text: "(대사를 넣어주세요)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" }
       ],
@@ -116,10 +116,10 @@ window.GAME_DATA = {
     {
       id: "dm", title: "4장 · 읽지 않은 메시지", chat: "며칠 뒤, 저녁",
       dialogue: [
-        { text: "(4장 시작 상황 입력)" },
+        { text: "(4장 시작 상황 입력)", cutscene: "unread" },
         { speaker: "partner", text: "(대사를 넣어주세요)", chatOnly: true },
         { speaker: "player", text: "(대사를 넣어주세요)" },
-        { text: "저녁을 먹고 돌아와도 메시지는 읽지 않은 상태다. 아까까지만 해도 별일 아니라고 생각했다.", cutscene: "unread", receipt: "읽지 않음" },
+        { text: "저녁을 먹고 돌아와도 메시지는 읽지 않은 상태다. 아까까지만 해도 별일 아니라고 생각했다.", receipt: "읽지 않음" },
         { text: "답장을 재촉하고 싶다. 예전에 아무 설명 없이 연락이 끊겨 서운했던 일이 자꾸 떠오른다.", receipt: "읽지 않음" },
         { text: "한강 약속은 이미 잡혀 있다. 지금은 상대의 사정을 확인하고 싶은 건지, 내 마음을 진정시키고 싶은 건지 잠깐 생각한다.", receipt: "읽지 않음" }
       ],

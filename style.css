@@ -135,7 +135,8 @@ button:focus-visible { outline: 3px solid #ffe3a9; outline-offset: 3px; }
 .hint-dialog p { margin: 12px 0 0; line-height: 1.6; }
 .scene-transition { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; width: 100%; padding: 24px; border: 0; background: #000; color: #fff; }
 .scene-transition[hidden] { display: none; }
-.scene-transition:focus-visible { outline-offset: -4px; }
+.scene-transition:focus-visible { outline: none; }
+.scene-transition:focus-visible span { text-decoration: underline; text-underline-offset: .25em; }
 .scene-transition span { max-width: 35ch; font-size: clamp(18px, 2.6vw, 28px); line-height: 1.7; word-break: keep-all; }
 .scene:has(.scene-transition:not([hidden])) > :not(.scene-transition) { visibility: hidden; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -216,10 +217,23 @@ button:focus-visible { outline: 3px solid #ffe3a9; outline-offset: 3px; }
   width: 100%; padding: 14px; border: 0; color: #fff7f3; background: #19131a;
 }
 .event-cutscene[hidden] { display: none; }
-.event-cutscene img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.event-cutscene span {
+.event-frame {
+  display: block; width: min(100%, 1000px, 112dvh); aspect-ratio: 4 / 3;
+  overflow: hidden; background: #201921;
+}
+.event-cutscene img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.event-cutscene:not([hidden]) .event-frame { animation: show-event 320ms ease-out both; }
+@keyframes show-event {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-cutscene:not([hidden]) .event-frame { animation: none; }
+}
+.event-continue {
   position: absolute; right: clamp(16px, 4vw, 42px); bottom: clamp(16px, 4vw, 34px);
   padding: 7px 13px; border-radius: 9px; background: #322736e8; font-weight: 700;
 }
-.event-cutscene:focus-visible { outline-offset: -4px; }
+.event-cutscene:focus-visible { outline: none; }
+.event-cutscene:focus-visible .event-continue { text-decoration: underline; text-underline-offset: .25em; }
 .scene:has(.event-cutscene:not([hidden])) > :not(.event-cutscene) { visibility: hidden; }

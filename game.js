@@ -15,6 +15,8 @@ voting.setLobby(true);
 document.title = data.title;
 let countdown;
 let deadline;
+let cutsceneCanAdvanceAt = 0;
+const cutsceneMinimumMs = 900;
 
 function stopCountdown() {
   clearInterval(countdown);
@@ -161,6 +163,7 @@ function render(message = "") {
     return;
   }
   if (cutscene) {
+    cutsceneCanAdvanceAt = performance.now() + cutsceneMinimumMs;
     showImage(el("event-art"), cutscene.image, cutscene.alt);
     cutsceneButton.setAttribute("aria-label", cutscene.alt + " 계속하기");
     cutsceneButton.focus();
@@ -245,6 +248,7 @@ function applyChoice(key) {
 function advance() {
   const cutscene = pendingCutscene();
   if (cutscene) {
+    if (performance.now() < cutsceneCanAdvanceAt) return;
     state.lastCutscene = cutscene.position;
     render();
     return;
@@ -357,6 +361,7 @@ function load(fromTitle = false) {
   state = saved;
   const { min, max } = data.affectionGauge;
   state.affection = Math.max(min, Math.min(max, state.affection));
+  el(fromTitle ? "title-load-button" : "load-button").blur();
   voting.setLobby(false);
   el("title-screen").hidden = true;
   render("저장한 장면을 불러왔어요.");
@@ -376,6 +381,7 @@ el("hint-button").addEventListener("click", () => {
   hintDialog.showModal();
 });
 el("title-start-button").addEventListener("click", () => {
+  el("title-start-button").blur();
   state = newState();
   voting.setLobby(false);
   el("title-screen").hidden = true;
@@ -394,12 +400,15 @@ el("scene").addEventListener("click", event => {
   advance();
 });
 document.addEventListener("keydown", event => {
-  if (!el("title-screen").hidden || hintDialog.open || event.defaultPrevented || event.repeat) return;
+  if (!el("title-screen").hidden || hintDialog.open || event.defaultPrevented) return;
   if (event.key !== " " && event.key !== "Enter") return;
   const control = event.target.closest("button, a, summary, input, select, textarea, [contenteditable]");
-  if (control && !(event.key === " " && control === el("next-button"))) return;
+  const next = event.key === " " && control === el("next-button");
+  const overlay = control === el("event-cutscene") || control === el("scene-transition");
+  if (control && !next && !overlay) return;
   event.preventDefault();
-  if (event.key === " " && control === el("next-button")) control.blur();
+  if (event.repeat) return;
+  if (next) control.blur();
   advance();
 });
 showImage(el("title-background"), data.assets.title);
