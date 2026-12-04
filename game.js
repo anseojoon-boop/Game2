@@ -138,7 +138,8 @@ function pendingCutscene() {
   if (state.phase === "line" || state.phase === "epilogue") key = currentLine().cutscene;
   if (state.phase === "reaction") {
     const scene = data.scenes[state.scene];
-    key = choiceOutcome(scene, state.choice, state.beforeChoice).cutscene;
+    const outcome = choiceOutcome(scene, state.choice, state.beforeChoice);
+    key = state.success ? outcome.acceptedCutscene ?? outcome.cutscene : outcome.cutscene;
   }
   const event = data.assets.cutscenes[key];
   const position = [state.scene, state.phase, state.line].join(":");

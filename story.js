@@ -28,7 +28,20 @@ window.GAME_DATA = {
       spillFlustered: { image: "assets/cutscenes/spill-flustered.webp", alt: "상대가 난처한 표정으로 두 손을 든다." },
       spillLaugh: { image: "assets/cutscenes/spill-laugh.webp", alt: "상대가 긴장을 풀고 웃는다." },
       popcorn: { image: "assets/cutscenes/popcorn.webp", alt: "영화관에서 팝콘에 손을 뻗다가 두 사람의 손이 닿는다." },
-      unread: { image: "assets/cutscenes/unread.webp", alt: "상대가 집에서 휴대폰을 확인한다." },
+      movieMessages: { image: "assets/cutscenes/movie-messages.webp", alt: "두 사람이 각자의 방에서 휴대폰으로 메시지를 주고받는다." },
+      cinemaHandSmile: { image: "assets/cutscenes/cinema-hand-smile.webp", alt: "상대가 손을 잡은 채 미소 짓는다." },
+      cinemaHandAway: { image: "assets/cutscenes/cinema-hand-away.webp", alt: "상대가 놀라 손을 뺀다." },
+      cinemaWatch: { image: "assets/cutscenes/cinema-watch.webp", alt: "두 사람이 팝콘을 먹으며 다시 영화를 본다." },
+      cinemaJokeSmile: { image: "assets/cutscenes/cinema-joke-smile.webp", alt: "상대가 작은 소리로 웃는다." },
+      cinemaJokeCold: { image: "assets/cutscenes/cinema-joke-cold.webp", alt: "상대가 스크린으로 시선을 돌린다." },
+      cinemaPopcorn: { image: "assets/cutscenes/cinema-popcorn.webp", alt: "상대가 팝콘 통을 자기 쪽으로 가져간다." },
+      parkPublic: { image: "assets/cutscenes/park-public.webp", alt: "공개 고백을 받은 상대가 얼굴을 가리고 자리를 떠난다." },
+      parkLampAccept: { image: "assets/cutscenes/park-lamp-accept.webp", alt: "한강의 가로등 아래에서 상대가 미소로 고백에 답한다." },
+      parkLampDecline: { image: "assets/cutscenes/park-lamp-decline.webp", alt: "가로등 아래에서 상대가 놀라 한 걸음 물러선다." },
+      parkBusking: { image: "assets/cutscenes/park-busking.webp", alt: "버스킹 공연 앞 공개 고백에 상대가 자리를 피한다." },
+      parkDoorAccept: { image: "assets/cutscenes/park-door-accept.webp", alt: "공원 화장실 입구에서 상대가 난처한 듯 웃으며 고백을 받아들인다." },
+      parkDoorDecline: { image: "assets/cutscenes/park-door-decline.webp", alt: "공원 화장실 입구에서 상대가 손을 들어 거절한다." },
+      unread: { image: "assets/cutscenes/waiting-reply.webp", alt: "길에서 휴대폰을 보며 답장을 기다린다." },
       riverside: { image: "assets/cutscenes/riverside.webp", alt: "두 사람이 눈 내린 한강 산책로의 가로등 아래 서 있다." },
       reunion: { image: "assets/cutscenes/reunion.webp", alt: "두 사람이 영화관 앞에서 다시 만나 이야기를 나눈다." }
     }
@@ -65,7 +78,7 @@ window.GAME_DATA = {
         { text: "(2장 시작 상황 입력)" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { text: "한동안 답장이 오지 않는다. 보낸 말을 몇 번 다시 읽다가 휴대폰을 뒤집어 놓았다.", receipt: "답장을 기다리는 중" },
-        { speaker: "partner", text: "(대사를 넣어주세요)" },
+        { speaker: "partner", text: "(대사를 넣어주세요)", cutscene: "movieMessages" },
         { speaker: "player", text: "(대사를 넣어주세요)" },
         { speaker: "partner", text: "(대사를 넣어주세요)" }
       ],
@@ -92,12 +105,12 @@ window.GAME_DATA = {
       question: "팝콘을 집다가 손이 닿았다. 어떻게 할까?",
       hint: "(힌트 입력)",
       choices: {
-        A: { text: "자연스럽게 손을 잡는다.", reaction: "상대는 조금 놀라 천천히 손을 뺀다.", affection: -5, speaker: "narrator",
-          positive: { reaction: "상대는 손을 잡은 채 가만히 미소 짓는다.", affection: 10 } },
-        B: { text: "당황해서 손을 떼고 영화에 집중한다.", reaction: "상대도 별생각 없이 팝콘을 먹고 영화에 집중한다.", affection: 0, speaker: "narrator" },
-        C: { text: "“혹시 팝콘 말고 제 손 잡으려 한 거예요?”", reaction: "상대는 대답 없이 스크린으로 시선을 돌린다.", affection: -5, speaker: "narrator",
-          positive: { reaction: "상대는 작은 소리로 웃으며 팝콘 통을 내 쪽으로 밀어 준다.", affection: 5 } },
-        D: { text: "팝콘 통을 가져간다.", reaction: "기분이 상한 상대가 팝콘 통을 다시 가져간다.", affection: -10, speaker: "narrator" }
+        A: { text: "자연스럽게 손을 잡는다.", cutscene: "cinemaHandAway", reaction: "상대는 조금 놀라 천천히 손을 뺀다.", affection: -5, speaker: "narrator",
+          positive: { cutscene: "cinemaHandSmile", reaction: "상대는 손을 잡은 채 가만히 미소 짓는다.", affection: 10 } },
+        B: { text: "당황해서 손을 떼고 영화에 집중한다.", cutscene: "cinemaWatch", reaction: "상대도 별생각 없이 팝콘을 먹고 영화에 집중한다.", affection: 0, speaker: "narrator" },
+        C: { text: "“혹시 팝콘 말고 제 손 잡으려 한 거예요?”", cutscene: "cinemaJokeCold", reaction: "상대는 대답 없이 스크린으로 시선을 돌린다.", affection: -5, speaker: "narrator",
+          positive: { cutscene: "cinemaJokeSmile", reaction: "상대는 작은 소리로 웃으며 팝콘 통을 내 쪽으로 밀어 준다.", affection: 5 } },
+        D: { text: "팝콘 통을 가져간다.", cutscene: "cinemaPopcorn", reaction: "기분이 상한 상대가 팝콘 통을 다시 가져간다.", affection: -10, speaker: "narrator" }
       }
     },
     {
@@ -140,10 +153,10 @@ window.GAME_DATA = {
       question: "어디에서, 어떤 방식으로 마음을 전할까?",
       hint: "(힌트 입력)",
       choices: {
-        A: { text: "친구와 지인들을 불러 모아 공개 고백한다.", reaction: "상대는 쏟아지는 시선을 피해 얼굴을 가리고 자리를 떠난다.", affection: 0, speaker: "narrator" },
-        B: { text: "둘만 남았을 때 가로등 아래에서 고백한다.", reaction: "(대사를 넣어주세요)", affection: 0, accepted: "(대사를 넣어주세요)" },
-        C: { text: "버스킹 마이크를 빼앗아 공개 고백한다.", reaction: "노래가 끊기고 사람들이 돌아본다. 상대는 말이 끝나기도 전에 급히 자리를 떠난다.", affection: 0, speaker: "narrator" },
-        D: { text: "공원 화장실 입구 앞에서 고백한다.", reaction: "(대사를 넣어주세요)", affection: 0, accepted: "(대사를 넣어주세요)" }
+        A: { text: "친구와 지인들을 불러 모아 공개 고백한다.", cutscene: "parkPublic", reaction: "상대는 쏟아지는 시선을 피해 얼굴을 가리고 자리를 떠난다.", affection: 0, speaker: "narrator" },
+        B: { text: "둘만 남았을 때 가로등 아래에서 고백한다.", cutscene: "parkLampDecline", acceptedCutscene: "parkLampAccept", reaction: "(대사를 넣어주세요)", affection: 0, accepted: "(대사를 넣어주세요)" },
+        C: { text: "버스킹 마이크를 빼앗아 공개 고백한다.", cutscene: "parkBusking", reaction: "노래가 끊기고 사람들이 돌아본다. 상대는 말이 끝나기도 전에 급히 자리를 떠난다.", affection: 0, speaker: "narrator" },
+        D: { text: "공원 화장실 입구 앞에서 고백한다.", cutscene: "parkDoorDecline", acceptedCutscene: "parkDoorAccept", reaction: "(대사를 넣어주세요)", affection: 0, accepted: "(대사를 넣어주세요)" }
       }
     }
   ],
