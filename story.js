@@ -1,5 +1,5 @@
 // 대사, 선택지, 호감도, 힌트는 여기서 수정합니다.
-// 대사에 expression: "smile" / "sad" / "angry"를 넣으면 해당 줄에서 표정이 바뀝니다.
+// expression은 neutral, smile, sad, angry, nervous, shy 중 하나를 사용합니다.
 // cutscene은 해당 대사나 선택지 반응보다 먼저 표시합니다.
 window.GAME_DATA = {
   version: 5,
@@ -7,18 +7,25 @@ window.GAME_DATA = {
   choiceSeconds: 60,
   hintCount: 2,
   affectionGauge: { min: -100, max: 100 },
-  confession: { choices: ["B", "D"], minAffection: 20, success: "(성공 문구 입력)", failure: "(실패 문구 입력)" },
+  confession: { choices: ["B", "D"], minAffection: 20, success: "우리, 다음에는 데이트로 만나요", failure: "오늘은 여기까지" },
   assets: {
     title: "assets/title-cafe.png",
     portraits: {
       neutral: "assets/characters/neutral.webp",
       smile: "assets/characters/smile.webp",
       sad: "assets/characters/sad.webp",
-      angry: "assets/characters/angry.webp"
+      angry: "assets/characters/angry.webp",
+      nervous: "assets/characters/nervous.webp",
+      shy: "assets/characters/shy.webp"
     },
     avatars: {
       player: "assets/characters/player-avatar.webp",
-      partner: "assets/characters/partner-avatar.webp"
+      partner: "assets/characters/partner-avatar.webp",
+      smile: "assets/characters/avatar-smile.webp",
+      sad: "assets/characters/avatar-sad.webp",
+      angry: "assets/characters/avatar-angry.webp",
+      nervous: "assets/characters/avatar-nervous.webp",
+      shy: "assets/characters/avatar-shy.webp"
     },
     cutscenes: {
       greeting: { image: "assets/cutscenes/greeting.webp", alt: "카페에서 두 사람이 인사를 나눈다." },
@@ -53,150 +60,150 @@ window.GAME_DATA = {
       id: "cafe", title: "1장 · 첫 만남", background: "assets/concepts/cafe-day.png",
       choiceBackground: "assets/cutscenes/coffee-stain.webp",
       dialogue: [
-        { text: "(시작 상황 입력)", cutscene: "greeting" },
-        { speaker: "player", text: "(대사를 넣어주세요)" },
-        { speaker: "partner", text: "(대사를 넣어주세요)" },
-        { speaker: "player", text: "(대사를 넣어주세요)" },
-        { speaker: "partner", text: "(대사를 넣어주세요)" },
-        { speaker: "player", text: "(대사를 넣어주세요)" },
-        { speaker: "partner", text: "(대사를 넣어주세요)" },
+        { text: "약속 시간보다 일찍 카페에 도착했다. 창가에 두 자리 중 어느 쪽이 덜 눈부신지 고민하는데, 문이 열렸다.", cutscene: "greeting" },
+        { speaker: "player", text: "혹시 여기 맞으시죠? 제가 창가 자리 맡아 뒀어요." },
+        { speaker: "partner", text: "네, 맞아요. 저도 일찍 온 줄 알았는데 한발 늦었네요. 사실 문 앞에서 인사 연습했어요.", expression: "nervous" },
+        { speaker: "player", text: "저는 메뉴 정하는 척하면서 입구만 보고 있었어요. 둘 다 초보네요." },
+        { speaker: "partner", text: "다행이다. 저만 긴장한 줄 알았거든요. 주문은요? 저는 얼음 많은 아메리카노요.", expression: "smile" },
+        { speaker: "player", text: "저도 그걸로요. 아, 영화 좋아하신다던데. 혼자도 자주 보러 가세요?" },
+        { speaker: "partner", text: "네. 마음에 든 장면은 끝나고도 자리에 좀 앉아 있는 편이에요. 이런 얘기, 첫 만남부터 너무 길죠?", expression: "shy" },
         { text: "분위기가 한결 편해질 때쯤, 상대가 컵을 옮기다가 내 옷에 음료를 쏟는다.", background: "assets/cutscenes/greeting.webp" },
-        { speaker: "partner", text: "(대사를 넣어주세요)", cutscene: "spill" }
+        { speaker: "partner", text: "어떡해요, 소매까지 다 젖었어요. 죄송해요. 휴지부터 가져올게요.", expression: "nervous", cutscene: "spill" }
       ],
-      transition: "(상황 설명 입력)",
+      transition: "카페를 나오며 영화 얘기를 마저 하자고 연락처를 교환했다. 집에 돌아와 휴대폰을 켰다.",
       question: "음료가 옷에 묻었다. 어떻게 반응할까?",
       hint: "(힌트 입력)",
       feedback: {
-        A: { title: "부정정서 조급성", text: "옷에 음료가 묻자 장기적으로 관계를 이어 가고 싶다는 목표를 놓치고, 당장의 짜증과 불쾌감을 풀기 위해 충동적으로 반응했습니다. 불편함을 말하더라도 잠깐 멈추고 표현을 고르면 불필요한 갈등을 줄일 수 있습니다." },
-        B: { title: "문제초점적 대처", text: "옷을 바로 닦으려는 행동은 음료가 묻었다는 문제를 직접 해결하려는 대처입니다. 상황을 수습하는 데는 도움이 되지만, 실수한 상대가 느끼는 죄책감이나 당황함을 덜어 주는 정서적 배려는 부족했습니다." },
-        C: { title: "유머와 사회적 맥락", text: "유머로 상대의 긴장을 풀려는 시도였지만, 초면인 자리에서 테이블의 음료를 빨대로 마시는 돌발행동은 상황에 어울리지 않습니다. 상대가 농담의 의도를 알아차리기 전에 사회적 규범을 벗어난 행동으로 받아들일 수 있습니다." },
-        D: { title: "문제 해결과 정서적 배려", text: "세탁으로 해결할 수 있는 상황임을 말하면서 가벼운 유머로 상대의 긴장과 당혹감을 덜어 줍니다. 초면이라는 맥락에 맞게 실수를 받아 주면 상대가 안도하고 초기 신뢰를 형성하는 데 도움이 됩니다." }
+        A: { title: "부정정서 조급성", text: "옷에 음료가 묻자 장기적으로 관계를 이어 가고 싶다는 목표를 놓치고, 당장의 짜증과 불쾌감을 풀기 위해 충동적으로 반응했습니다. 불편함을 말하더라도 잠깐 멈추고 표현을 고르면 불필요한 갈등을 줄일 수 있습니다.", reference: "6강 05번 · 33쪽", review: { text: "짜증을 바로 드러내 상대가 더 위축됐어요.", strength: false } },
+        B: { title: "문제초점적 대처", text: "옷을 바로 닦으려는 행동은 음료가 묻었다는 문제를 직접 해결하려는 대처입니다. 상황을 수습하는 데는 도움이 되지만, 실수한 상대가 느끼는 죄책감이나 당황함을 덜어 주는 정서적 배려는 부족했습니다.", reference: "6강 05번 · 31쪽 · 7강 03번 · 40쪽", review: { text: "얼룩은 수습하려 했지만 상대의 당황함은 살피지 못했어요.", strength: false } },
+        C: { title: "유머와 사회적 맥락", text: "유머로 상대의 긴장을 풀려는 시도였지만, 초면인 자리에서 테이블의 음료를 빨대로 마시는 돌발행동은 상황에 어울리지 않습니다. 상대가 농담의 의도를 알아차리기 전에 사회적 규범을 벗어난 행동으로 받아들일 수 있습니다.", reference: "6강 05번 · 32쪽 · 9강 04번 · 30쪽", review: { text: "유머를 시도했지만 초면에 어울리는 행동인지 살피지 못했어요.", strength: false } },
+        D: { title: "문제 해결과 정서적 배려", text: "세탁으로 해결할 수 있는 상황임을 말하면서 가벼운 유머로 상대의 긴장과 당혹감을 덜어 줍니다. 초면이라는 맥락에 맞게 실수를 받아 주면 상대가 안도하고 초기 신뢰를 형성하는 데 도움이 됩니다.", reference: "6강 05번 · 31쪽 · 8강 04번 · 22쪽", review: { text: "얼룩을 수습하고 가벼운 농담으로 상대를 안심시켰어요.", strength: true } }
       },
       choices: {
-        A: { text: "“아니, 좀 조심하시지… 이거 비싼 옷인데.”", cutscene: "spillApology", reaction: "(대사를 넣어주세요)", affection: -10 },
-        B: { text: "“잠깐만요. 제가 화장실 가서 이거 빨아올게요.”", cutscene: "spillSurprise", reaction: "(대사를 넣어주세요)", affection: -5 },
-        C: { text: "“잠깐만요. 아직 마실 수 있어요.” 쏟아진 음료를 빨대로 빨아들인다.", cutscene: "spillFlustered", reaction: "(대사를 넣어주세요)", affection: -5 },
-        D: { text: "“괜찮아요. 어차피 오늘 옷 세탁하려고 했거든요. 덕분에 미리 불려놓네요.”", cutscene: "spillLaugh", reaction: "(대사를 넣어주세요)", affection: 10 }
+        A: { text: "“아니, 좀 조심하시지… 이거 비싼 옷인데.”", cutscene: "spillApology", reaction: "…죄송해요. 세탁 비용은 제가 낼게요. 잠깐만요, 휴지부터 가져올게요.", expression: "sad", affection: -10 },
+        B: { text: "“잠깐만요. 제가 화장실 가서 이거 빨아올게요.”", cutscene: "spillSurprise", reaction: "지금요? 소매만 닦아 보죠. 뒤쪽에 물티슈 있던데 제가 가져올게요.", expression: "nervous", affection: -5 },
+        C: { text: "“잠깐만요. 아직 마실 수 있어요.” 쏟아진 음료를 빨대로 빨아들인다.", cutscene: "spillFlustered", reaction: "잠깐, 진짜 테이블에 빨대를 댄 거예요? 손님들이 쳐다봐요. 제가 새로 사 올게요.", expression: "nervous", affection: -5 },
+        D: { text: "“괜찮아요. 어차피 오늘 옷 세탁하려고 했거든요. 덕분에 미리 불려놓네요.”", cutscene: "spillLaugh", reaction: "미리 불려 놨다는 말은 처음 들어 봐요. 그래도 휴지는 제가 가져올게요. 고마워요.", expression: "smile", affection: 10 }
       }
     },
     {
       id: "movie-dm", title: "2장 · 영화 고르기", chat: "토요일 저녁",
       dialogue: [
-        { text: "(2장 시작 상황 입력)", cutscene: "movieMessages" },
-        { speaker: "player", text: "(대사를 넣어주세요)" },
+        { text: "저녁이 되어서야 첫 메시지를 보냈다. 카페에서 꺼내다 만 영화 이야기가 생각났다.", cutscene: "movieMessages" },
+        { speaker: "player", text: "오늘 이야기한 영화 제목, 집에 와서도 생각이 안 나요. 힌트 하나만 주세요." },
         { text: "한동안 답장이 오지 않는다. 보낸 말을 몇 번 다시 읽다가 휴대폰을 뒤집어 놓았다.", receipt: "답장을 기다리는 중" },
-        { speaker: "partner", text: "(대사를 넣어주세요)" },
-        { speaker: "player", text: "(대사를 넣어주세요)" },
-        { speaker: "partner", text: "(대사를 넣어주세요)" }
+        { speaker: "partner", text: "파란 계절이요. 휴대폰을 가방에 넣어 둬서 이제 봤어요. 마지막 장면이 유난히 오래 남아요.", expression: "smile" },
+        { speaker: "player", text: "이번 주말에 시간 되면 영화 한 편 같이 볼래요?" },
+        { speaker: "partner", text: "좋아요. 다만 무서운 거면 끝나고 역까지 같이 가 주기예요. 뭐 볼까요?", expression: "shy" }
       ],
-      transition: "(상황 설명 입력)",
+      transition: "메시지를 주고받은 뒤, 둘 다 갈 수 있는 시간으로 예매했다. 토요일 오후, 상영관 앞에서 팝콘을 나눠 들었다.",
       question: "어떤 영화로 약속을 잡을까?",
       hint: "(힌트 입력)",
       feedback: {
-        A: { title: "소속감 동기와 상호적 자기공개", text: "상대가 좋아하는 장르를 물으면 대화에 참여할 여지가 생깁니다. 서로 영화 취향을 이야기하는 자기공개는 공통점을 발견하고 일체감과 소속감을 느끼며 관계를 발전시키는 계기가 됩니다." },
-        B: { title: "자기중심적 선택", text: "상대의 선호를 듣기 전에 내가 좋아하는 영화를 밀어붙였습니다. 특히 4시간 반이라는 시간 부담을 상대와 상의하지 않아, 함께 선택하고 관계를 진전시킬 기회를 줄였습니다." },
-        C: { title: "사회적 침투와 경계", text: "친밀한 관계는 보통 공적인 만남에서 사적인 영역으로 점차, 상호적으로 발전합니다. 관계 초반에 집으로 초대하면 그 속도를 앞질러 상대가 자신의 영역을 침범당한다고 느끼거나 경계하고 물러날 수 있습니다." },
-        D: { title: "소극적 선택과 참여 부담", text: "선택을 전부 상대에게 넘기면 상대가 결정 부담을 떠안고 내가 만남에 성의를 보이지 않는다고 느낄 수 있습니다. 내 선호도 함께 밝히면 서로 참여할 여지가 생기고 관계를 이어 갈 동력을 만들 수 있습니다." }
+        A: { title: "소속감 동기와 상호적 자기공개", text: "상대가 좋아하는 장르를 물으면 대화에 참여할 여지가 생깁니다. 서로 영화 취향을 이야기하는 자기공개는 공통점을 발견하고 일체감과 소속감을 느끼며 관계를 발전시키는 계기가 됩니다.", reference: "4강 02번 · 17쪽 · 8강 04번 · 21쪽", review: { text: "취향을 먼저 물어 함께 고를 여지를 만들었어요.", strength: true } },
+        B: { title: "자기중심적 선택", text: "상대의 선호를 듣기 전에 내가 좋아하는 영화를 밀어붙였습니다. 특히 4시간 반이라는 시간 부담을 상대와 상의하지 않아, 함께 선택하고 관계를 진전시킬 기회를 줄였습니다.", reference: "4강 02번 · 14쪽 · 8강 04번 · 21쪽", review: { text: "내 취향과 상영 시간을 상대와 조율하지 않았어요.", strength: false } },
+        C: { title: "사회적 침투와 경계", text: "친밀한 관계는 보통 공적인 만남에서 사적인 영역으로 점차, 상호적으로 발전합니다. 관계 초반에 집으로 초대하면 그 속도를 앞질러 상대가 자신의 영역을 침범당한다고 느끼거나 경계하고 물러날 수 있습니다.", reference: "8강 04번 · 21쪽 · 9강 04번 · 29~30쪽", review: { text: "관계 초반에 사적인 장소를 제안해 부담을 줬어요.", strength: false } },
+        D: { title: "소극적 선택과 참여 부담", text: "선택을 전부 상대에게 넘기면 상대가 결정 부담을 떠안고 내가 만남에 성의를 보이지 않는다고 느낄 수 있습니다. 내 선호도 함께 밝히면 서로 참여할 여지가 생기고 관계를 이어 갈 동력을 만들 수 있습니다.", reference: "4강 02번 · 17쪽 · 8강 04번 · 21쪽", review: { text: "선택을 모두 맡겨 상대에게 결정 부담을 줬어요.", strength: false } }
       },
       choices: {
-        A: { text: "“너는 어떤 장르 좋아해? 우리 둘 다 재밌게 볼 만한 걸로 고르자!”", reaction: "(대사를 넣어주세요)", affection: 10 },
-        B: { text: "“내가 진짜 인생 영화 하나 알아. 상영시간이 4시간 반밖에 안 돼.”", reaction: "(대사를 넣어주세요)", affection: -5 },
-        C: { text: "“영화관까지 갈 필요 있어? 우리 집에 넷플릭스 있는데.”", reaction: "(대사를 넣어주세요)", affection: -10 },
-        D: { text: "“난 아무거나 괜찮아. 네가 골라.”", reaction: "(대사를 넣어주세요)", affection: -5 }
+        A: { text: "“너는 어떤 장르 좋아해? 우리 둘 다 재밌게 볼 만한 걸로 고르자!”", reaction: "저는 반전 있는 영화 좋아해요. 이번에 나온 미스터리 봤어요? 우리 둘 다 아직 안 봤으면 그걸로 해요.", expression: "smile", affection: 10 },
+        B: { text: "“내가 진짜 인생 영화 하나 알아. 상영시간이 4시간 반밖에 안 돼.”", reaction: "네 시간 반이요? 재미있을 것 같긴 한데 그날은 저녁 일정이 있어서요. 두 시간짜리로 하나 골라 볼까요?", expression: "nervous", affection: -5 },
+        C: { text: "“영화관까지 갈 필요 있어? 우리 집에 넷플릭스 있는데.”", reaction: "집은 아직 좀 부담스러워요. 저는 사람들 있는 영화관에서 보는 게 편해요.", expression: "sad", affection: -10 },
+        D: { text: "“난 아무거나 괜찮아. 네가 골라.”", reaction: "제가 고르면 정말 뭐든 괜찮아요? 음… 같이 고르고 싶어서 물어본 건데.", expression: "sad", affection: -5 }
       }
     },
     {
       id: "cinema", title: "3장 · 영화관", background: "assets/cinema.webp",
       dialogue: [
-        { text: "(3장 시작 상황 입력)" },
-        { speaker: "partner", text: "(대사를 넣어주세요)" },
-        { speaker: "player", text: "(대사를 넣어주세요)" },
-        { speaker: "partner", text: "(대사를 넣어주세요)" },
+        { text: "상영관이 어두워졌다. 예고편이 끝날 무렵, 상대가 팝콘을 내 쪽으로 밀어 줬다." },
+        { speaker: "partner", text: "반은 남겨 둘게요. 다만 영화가 재밌으면 저도 모르게 손이 계속 가요.", expression: "smile" },
+        { speaker: "player", text: "괜찮아요. 저는 중요한 장면에서 옆 사람 표정이 더 궁금해질 때가 있어요." },
+        { speaker: "partner", text: "그럼 저는 앞으로만 볼래요. 웃는 타이밍 들키면 좀 부끄러워서요.", expression: "shy" },
         { text: "영화가 중반을 넘긴다. 팝콘 통에 동시에 손을 넣는 순간 손끝이 닿는다.", cutscene: "popcorn" }
       ],
-      transition: "(상황 설명 입력)",
+      transition: "영화가 끝나자 둘은 역까지 같이 걸었다. 헤어지기 전, 이번 주말에는 한강을 걸어 보자는 얘기가 나왔다.",
       question: "팝콘을 집다가 손이 닿았다. 어떻게 할까?",
       hint: "(힌트 입력)",
       feedback: {
-        A: { title: "친밀감과 상호성", text: "거절이 두려워도 마음을 표현하는 행동은, 서로 손잡기를 편안하게 받아들일 때 친밀감을 높일 수 있습니다. 우연히 손이 닿은 사실이나 게임의 호감도만으로 상대의 동의를 알 수는 없습니다. 상대가 망설이거나 손을 빼면 멈추고 의사를 확인해야 합니다." },
-        B: { title: "안전행동과 관계 진전", text: "실수나 거절이 두려워 즉시 손을 뗐다면 불편한 상황을 피하려는 안전행동으로 볼 수 있습니다. 물러서는 것 자체에는 문제가 없지만, 이미 서로 호감이 있었다면 부담 없는 말로 마음을 확인할 기회를 놓칠 수 있습니다." },
-        C: { title: "독심술적 사고와 유머", text: "손이 닿았다는 이유만으로 상대가 손을 잡으려 했다고 추측하는 것은 독심술적 사고가 될 수 있습니다. 친밀감과 맥락에 따라 장난으로 통하기도 하지만, 관계 초반에는 상대를 당황하게 하거나 방어적인 반응을 부를 수 있습니다." },
-        D: { title: "대인 지각과 관계의 맥락", text: "팝콘을 누가 가질지에만 집중해 내 행동이 상대에게 어떻게 비칠지 놓쳤습니다. 무심코 통을 가져가면 상대가 배려받지 못했다고 느낄 수 있습니다. 같이 먹는 상황이라는 점을 고려하면 작은 행동으로도 관계의 분위기를 바꿀 수 있습니다." }
+        A: { title: "친밀감과 상호성", text: "거절이 두려워도 마음을 표현하는 행동은, 서로 손잡기를 편안하게 받아들일 때 친밀감을 높일 수 있습니다. 우연히 손이 닿은 사실이나 게임의 호감도만으로 상대의 동의를 알 수는 없습니다. 상대가 망설이거나 손을 빼면 멈추고 의사를 확인해야 합니다.", reference: "9강 04번 · 30~31쪽", review: { text: "손이 닿자 상대가 편안한지 먼저 확인할 여지가 있었어요.", strength: false }, positiveReview: "상대가 편안하다고 직접 표현한 뒤 서로의 호감을 확인했어요." },
+        B: { title: "안전행동과 관계 진전", text: "실수나 거절이 두려워 즉시 손을 뗐다면 불편한 상황을 피하려는 안전행동으로 볼 수 있습니다. 물러서는 것 자체에는 문제가 없지만, 이미 서로 호감이 있었다면 부담 없는 말로 마음을 확인할 기회를 놓칠 수 있습니다.", reference: "3강 04번 · 28쪽 · 9강 04번 · 30쪽", review: { text: "당황한 순간에 거리를 두어 상대에 대한 압박을 줄였어요.", strength: true } },
+        C: { title: "독심술적 사고와 유머", text: "손이 닿았다는 이유만으로 상대가 손을 잡으려 했다고 추측하는 것은 독심술적 사고가 될 수 있습니다. 친밀감과 맥락에 따라 장난으로 통하기도 하지만, 관계 초반에는 상대를 당황하게 하거나 방어적인 반응을 부를 수 있습니다.", reference: "6강 03번 · 23쪽 · 9강 04번 · 30쪽", review: { text: "손이 닿은 이유를 추측한 농담이 부담을 줬어요.", strength: false }, positiveReview: "상대가 장난을 받아 주고 이후에 자신의 마음을 말할 여지를 남겼어요." },
+        D: { title: "대인 지각과 관계의 맥락", text: "팝콘을 누가 가질지에만 집중해 내 행동이 상대에게 어떻게 비칠지 놓쳤습니다. 무심코 통을 가져가면 상대가 배려받지 못했다고 느낄 수 있습니다. 같이 먹는 상황이라는 점을 고려하면 작은 행동으로도 관계의 분위기를 바꿀 수 있습니다.", reference: "6강 05번 · 32쪽 · 9강 04번 · 30쪽", review: { text: "함께 먹던 팝콘을 가져가면서 상대 입장을 살피지 못했어요.", strength: false } }
       },
       choices: {
-        A: { text: "자연스럽게 손을 잡는다.", cutscene: "cinemaHandAway", reaction: "상대는 조금 놀라 천천히 손을 뺀다.", affection: -5, speaker: "narrator",
-          positive: { cutscene: "cinemaHandSmile", reaction: "상대는 손을 잡은 채 가만히 미소 짓는다.", affection: 10 } },
-        B: { text: "당황해서 손을 떼고 영화에 집중한다.", cutscene: "cinemaWatch", reaction: "상대도 별생각 없이 팝콘을 먹고 영화에 집중한다.", affection: 0, speaker: "narrator" },
-        C: { text: "“혹시 팝콘 말고 제 손 잡으려 한 거예요?”", cutscene: "cinemaJokeCold", reaction: "상대는 대답 없이 스크린으로 시선을 돌린다.", affection: -5, speaker: "narrator",
-          positive: { cutscene: "cinemaJokeSmile", reaction: "상대는 작은 소리로 웃으며 팝콘 통을 내 쪽으로 밀어 준다.", affection: 5 } },
-        D: { text: "팝콘 통을 가져간다.", cutscene: "cinemaPopcorn", reaction: "기분이 상한 상대가 팝콘 통을 다시 가져간다.", affection: -10, speaker: "narrator" }
+        A: { text: "자연스럽게 손을 잡는다.", cutscene: "cinemaHandAway", reaction: "아, 저는 아직 좀 어색해요. 영화부터 볼까요?", expression: "nervous", affection: -5,
+          positive: { cutscene: "cinemaHandSmile", reaction: "…괜찮아요. 조금 놀라긴 했는데, 저도 손 안 빼고 싶었어요.", expression: "shy", affection: 10 } },
+        B: { text: "당황해서 손을 떼고 영화에 집중한다.", cutscene: "cinemaWatch", reaction: "팝콘 더 드세요. 저 끝까지 볼 때까지는 안 뺏어 갈게요.", expression: "neutral", affection: 0 },
+        C: { text: "“혹시 팝콘 말고 제 손 잡으려 한 거예요?”", cutscene: "cinemaJokeCold", reaction: "그냥 팝콘 집으려던 건데요. 영화 볼게요.", expression: "sad", affection: -5,
+          positive: { cutscene: "cinemaJokeSmile", reaction: "팝콘도 맞고요. 손은… 영화 끝나고 다시 물어보면 대답해 줄게요.", expression: "smile", affection: 5 } },
+        D: { text: "팝콘 통을 가져간다.", cutscene: "cinemaPopcorn", reaction: "아까부터 같이 먹고 있었잖아요. 통은 가운데에 놓아 주세요.", expression: "angry", affection: -10 }
       }
     },
     {
       id: "dm", title: "4장 · 읽지 않은 메시지", chat: "며칠 뒤, 저녁",
       dialogue: [
-        { text: "(4장 시작 상황 입력)", cutscene: "unread" },
-        { speaker: "partner", text: "(대사를 넣어주세요)", chatOnly: true },
-        { speaker: "player", text: "(대사를 넣어주세요)" },
+        { text: "며칠 뒤. 퇴근길 신호등 앞에서 휴대폰을 꺼냈다. 보낸 메시지 옆에 아직 읽지 않았다는 표시가 남아 있었다.", cutscene: "unread" },
+        { speaker: "partner", text: "한강은 이번 주말쯤 어때요? 눈 오기 전에 걷고 싶어요.", expression: "smile", chatOnly: true },
+        { speaker: "player", text: "토요일 저녁에 어때요? 지난번에 얘기한 야경 보러 가요." },
         { text: "저녁을 먹고 돌아와도 메시지는 읽지 않은 상태다. 아까까지만 해도 별일 아니라고 생각했다.", receipt: "읽지 않음" },
         { text: "답장을 재촉하고 싶다. 예전에 아무 설명 없이 연락이 끊겨 서운했던 일이 자꾸 떠오른다.", receipt: "읽지 않음" },
         { text: "한강 약속은 이미 잡혀 있다. 지금은 상대의 사정을 확인하고 싶은 건지, 내 마음을 진정시키고 싶은 건지 잠깐 생각한다.", receipt: "읽지 않음" }
       ],
-      transition: "(상황 설명 입력)",
-      blockedTransition: "(상황 설명 입력)",
+      transition: "토요일 저녁, 약속한 한강공원 입구에 도착했다. 강에서 불어오는 바람보다 먼저 사람들 너머로 익숙한 목소리가 들렸다.",
+      blockedTransition: "그 뒤로 답장은 오지 않았다. 그래도 미리 정한 약속에서 서로의 이야기를 정리하기로 했다.",
       question: "메시지를 아직 읽지 않았다. 어떻게 할까?",
       hint: "(힌트 입력)",
       feedback: {
-        A: { title: "수용과 구체적인 제안", text: "답장을 재촉하거나 상대를 추궁하는 대신 바빴을 가능성을 받아들이고, 충분히 여유가 있을 때 답하도록 배려합니다. 한강 야경이라는 구체적인 화제를 꺼내면 미안함을 느끼거나 변명할 부담을 덜고, 무엇에 답하면 될지도 분명해집니다." },
-        B: { title: "불안, 독심술적 사고, 반목", text: "답장이 늦다는 사실에 무시당했다는 해석을 덧붙이면 거절에 대한 불안이 즉각적인 분노로 나타날 수 있습니다. 상대의 의도를 확인하기 전에 화를 내면 방어적인 반응이나 관계의 반목을 부를 수 있습니다." },
-        C: { title: "감정 조절과 소극적 대처", text: "기다리는 선택은 충동적으로 연락해 상대를 압박하지 않고 감정을 조절한다는 점에서 신중한 대처입니다. 다만 계속 기다리기만 하면 관계를 진전시킬 기회를 놓칠 수도 있습니다. 때로는 답장을 재촉하지 않는 짧은 제안이 도움이 됩니다." },
-        D: { title: "연락 방식과 심리적 경계", text: "메시지에 답이 없는 상황에서 바로 전화하면 상대는 준비할 틈 없이 응답을 요구받는다고 느낄 수 있습니다. 친밀도나 평소 연락 방식에 따라 다르지만, 상대의 심리적 여유를 고려하지 않으면 당혹감과 회피를 부를 수 있습니다." }
+        A: { title: "수용과 구체적인 제안", text: "답장을 재촉하거나 상대를 추궁하는 대신 바빴을 가능성을 받아들이고, 충분히 여유가 있을 때 답하도록 배려합니다. 한강 야경이라는 구체적인 화제를 꺼내면 미안함을 느끼거나 변명할 부담을 덜고, 무엇에 답하면 될지도 분명해집니다.", reference: "8강 04번 · 22쪽 · 6강 05번 · 32쪽", review: { text: "재촉을 멈추고 구체적인 제안과 답할 시간을 건넸어요.", strength: true } },
+        B: { title: "불안, 독심술적 사고, 반목", text: "답장이 늦다는 사실에 무시당했다는 해석을 덧붙이면 거절에 대한 불안이 즉각적인 분노로 나타날 수 있습니다. 상대의 의도를 확인하기 전에 화를 내면 방어적인 반응이나 관계의 반목을 부를 수 있습니다.", reference: "6강 03번 · 23쪽 · 05번 · 32~33쪽", review: { text: "답장 지연을 무시로 단정하고 화를 냈어요.", strength: false } },
+        C: { title: "감정 조절과 소극적 대처", text: "기다리는 선택은 충동적으로 연락해 상대를 압박하지 않고 감정을 조절한다는 점에서 신중한 대처입니다. 다만 계속 기다리기만 하면 관계를 진전시킬 기회를 놓칠 수도 있습니다. 때로는 답장을 재촉하지 않는 짧은 제안이 도움이 됩니다.", reference: "6강 05번 · 31~32쪽", review: { text: "기다리면서 감정을 조절하고 답장을 재촉하지 않았어요.", strength: true } },
+        D: { title: "연락 방식과 심리적 경계", text: "메시지에 답이 없는 상황에서 바로 전화하면 상대는 준비할 틈 없이 응답을 요구받는다고 느낄 수 있습니다. 친밀도나 평소 연락 방식에 따라 다르지만, 상대의 심리적 여유를 고려하지 않으면 당혹감과 회피를 부를 수 있습니다.", reference: "4강 02번 · 17쪽 · 6강 05번 · 32쪽", review: { text: "상대가 통화하기 편한지 묻기 전에 전화를 걸었어요.", strength: false } }
       },
       choices: {
-        A: { text: "“오늘 바쁜 일이 있었구나! 바람도 좀 쐬고 싶고 오랜만에 한강 야경도 보고 싶은데 괜찮을 때 같이 갈래? 천천히 답장 줘.”", reaction: "(대사를 넣어주세요)", affection: 10 },
-        B: { text: "“아니 왜 안 읽어? 내 연락 씹는 거야?”", reaction: "(대사를 넣어주세요)", affection: -40 },
-        C: { text: "답장이 올 때까지 가만히 기다린다.", reaction: "(대사를 넣어주세요)", affection: 0 },
-        D: { text: "답장이 없자 바로 전화를 건다.", reaction: "(대사를 넣어주세요)", affection: -5, channel: "call",
-          positive: { reaction: "(대사를 넣어주세요)", affection: -5 } }
+        A: { text: "“오늘 바쁜 일이 있었구나! 바람도 좀 쐬고 싶고 오랜만에 한강 야경도 보고 싶은데 괜찮을 때 같이 갈래? 천천히 답장 줘.”", reaction: "오늘 정말 정신없었어요. 기다려 줘서 고마워요. 토요일에 같이 가요. 사진보다 실제 야경을 보여 주고 싶었어요.", expression: "smile", affection: 10 },
+        B: { text: "“아니 왜 안 읽어? 내 연락 씹는 거야?”", reaction: "늦게 본 건 미안하지만, 일부러 무시한 건 아니에요. 이런 말투의 메시지는 더 받고 싶지 않아요.", expression: "angry", affection: -40 },
+        C: { text: "답장이 올 때까지 가만히 기다린다.", reaction: "이제 봤어요. 오늘은 휴대폰 볼 틈이 없었네요. 토요일 아직 괜찮아요?", expression: "neutral", affection: 0 },
+        D: { text: "답장이 없자 바로 전화를 건다.", reaction: "갑자기 전화가 와서 놀랐어요. 지금 길게 말하기 어려워요. 나중에 메시지로 답할게요.", expression: "nervous", affection: -5, channel: "call",
+          positive: { reaction: "목소리 들으니 반갑긴 한데 지금은 손이 좀 바빠요. 다음엔 전화하기 전에 물어봐 주면 좋겠어요.", expression: "nervous", affection: -5 } }
       }
     },
     {
       id: "park", title: "5장 · 한강 공원", background: "assets/hangang-winter.webp",
       dialogue: [
-        { text: "(5장 시작 상황 입력)", cutscene: "riverside" },
-        { speaker: "partner", text: "(대사를 넣어주세요)" },
-        { speaker: "player", text: "(대사를 넣어주세요)" },
-        { speaker: "partner", text: "(대사를 넣어주세요)" },
-        { speaker: "player", text: "(대사를 넣어주세요)" },
+        { text: "강변의 눈은 발자국이 덜 난 곳만 하얗게 남아 있었다. 상대가 가로등 불빛 아래에서 목도리를 여몄다.", cutscene: "riverside" },
+        { speaker: "partner", text: "기다렸어요? 손은 안 시려요? 저쪽 가로등까지만 조금 더 걸을래요?", expression: "smile" },
+        { speaker: "player", text: "괜찮아요. 이상하게 오늘은 추운 것보다 할 말이 자꾸 생각나요." },
+        { speaker: "partner", text: "저도 아까부터 무슨 말 할 때마다 두 번씩 생각하고 있었어요.", expression: "shy" },
+        { speaker: "player", text: "그러면… 나 잠깐만, 네 속도에 맞춰서 걸어도 돼요?" },
         { text: "사람들이 많은 광장을 지나 가로등이 있는 조용한 산책로로 들어선다. 오늘 전하고 싶었던 말이 떠오른다." }
       ],
       blockedIntro: [
-        "(5장 시작 상황 입력)",
-        "(대사를 넣어주세요)"
+        "눈 밟는 소리가 들렸다. 연락이 끊긴 뒤 처음 마주한 상대는 가로등 아래에 한 걸음 떨어져 섰다.",
+        "잠깐 얘기하고 싶어서 왔어요. 그날 메시지는 조금 힘들었어요."
       ],
-      transition: "(상황 설명 입력)",
+      transition: "그날은 역까지 천천히 같이 걸었다. 몇 주가 지나자, 설레는 약속 사이에 서로 맞춰 가야 할 일도 생겼다.",
       question: "어디에서, 어떤 방식으로 마음을 전할까?",
       hint: "(힌트 입력)",
       feedback: {
-        A: { title: "사회적 압력과 선택의 자율성", text: "제3자들 앞에서 고백하면 상대가 사람들의 시선 때문에 부담을 느끼거나 당황하고 수치심을 느낄 수 있습니다. 공개적인 분위기로 수락을 압박하면 상대가 자신의 뜻대로 답할 권리와 자율성이 줄어듭니다." },
-        B: { title: "심리적 안전감과 친밀감", text: "조용한 곳에서 서로 편한 거리를 두고 마음을 전하면 주변 시선이나 방해를 줄일 수 있습니다. 상대가 자신의 속도로 수락하거나 거절할 수 있는 환경은 심리적 안전감과 자율성을 지켜 더 깊은 정서적 교류에 도움이 됩니다." },
-        C: { title: "사회적 규범과 과시", text: "버스킹 마이크를 빼앗으면 공연자의 활동과 관객의 경험을 방해합니다. 극적인 연출에 집중한 나머지 상대와 관객의 입장을 무시하면, 정서적 교감보다 과시와 공격적인 자기표현으로 비쳐 거부감을 줄 수 있습니다." },
-        D: { title: "공간의 맥락과 진정성", text: "화장실 입구는 목적이 뚜렷해 사람들이 잠깐 드나드는 공간입니다. 고백을 듣고 자신의 마음을 편하게 표현하기 어려울 수 있으며, 상황과 어울리지 않는 장소는 상대에게 당혹감을 주거나 고백의 진정성을 의심하게 만들 수 있습니다." }
+        A: { title: "사회적 압력과 선택의 자율성", text: "제3자들 앞에서 고백하면 상대가 사람들의 시선 때문에 부담을 느끼거나 당황하고 수치심을 느낄 수 있습니다. 공개적인 분위기로 수락을 압박하면 상대가 자신의 뜻대로 답할 권리와 자율성이 줄어듭니다.", reference: "4강 02번 · 14·17쪽 · 7강 03번 · 40쪽", review: { text: "사람들의 시선으로 상대가 자유롭게 대답하기 어렵게 했어요.", strength: false } },
+        B: { title: "심리적 안전감과 친밀감", text: "조용한 곳에서 서로 편한 거리를 두고 마음을 전하면 주변 시선이나 방해를 줄일 수 있습니다. 상대가 자신의 속도로 수락하거나 거절할 수 있는 환경은 심리적 안전감과 자율성을 지켜 더 깊은 정서적 교류에 도움이 됩니다.", reference: "4강 02번 · 17쪽 · 9강 04번 · 30~31쪽", review: { text: "둘이 조용히 이야기하며 상대가 자기 속도로 답할 공간을 줬어요.", strength: true } },
+        C: { title: "사회적 규범과 과시", text: "버스킹 마이크를 빼앗으면 공연자의 활동과 관객의 경험을 방해합니다. 극적인 연출에 집중한 나머지 상대와 관객의 입장을 무시하면, 정서적 교감보다 과시와 공격적인 자기표현으로 비쳐 거부감을 줄 수 있습니다.", reference: "4강 02번 · 14쪽 · 6강 05번 · 32쪽", review: { text: "공연을 방해하며 상대에게 원하지 않는 주목을 줬어요.", strength: false } },
+        D: { title: "공간의 맥락과 진정성", text: "화장실 입구는 목적이 뚜렷해 사람들이 잠깐 드나드는 공간입니다. 고백을 듣고 자신의 마음을 편하게 표현하기 어려울 수 있으며, 상황과 어울리지 않는 장소는 상대에게 당혹감을 주거나 고백의 진정성을 의심하게 만들 수 있습니다.", reference: "6강 05번 · 31~32쪽 · 9강 04번 · 30쪽", review: { text: "고백에 집중하고 편하게 응답하기 어려운 장소를 골랐어요.", strength: false } }
       },
       choices: {
-        A: { text: "친구와 지인들을 불러 모아 공개 고백한다.", cutscene: "parkPublic", reaction: "상대는 쏟아지는 시선을 피해 얼굴을 가리고 자리를 떠난다.", affection: 0, speaker: "narrator" },
-        B: { text: "둘만 남았을 때 가로등 아래에서 고백한다.", cutscene: "parkLampDecline", acceptedCutscene: "parkLampAccept", reaction: "(대사를 넣어주세요)", affection: 0, accepted: "(대사를 넣어주세요)" },
-        C: { text: "버스킹 마이크를 빼앗아 공개 고백한다.", cutscene: "parkBusking", reaction: "노래가 끊기고 사람들이 돌아본다. 상대는 말이 끝나기도 전에 급히 자리를 떠난다.", affection: 0, speaker: "narrator" },
-        D: { text: "공원 화장실 입구 앞에서 고백한다.", cutscene: "parkDoorDecline", acceptedCutscene: "parkDoorAccept", reaction: "(대사를 넣어주세요)", affection: 0, accepted: "(대사를 넣어주세요)" }
+        A: { text: "친구와 지인들을 불러 모아 공개 고백한다.", cutscene: "parkPublic", reaction: "미안해요. 이렇게 다 보는 데서는 대답 못 하겠어요. 저 먼저 갈게요.", expression: "nervous", affection: 0 },
+        B: { text: "둘만 남았을 때 가로등 아래에서 고백한다.", cutscene: "parkLampDecline", acceptedCutscene: "parkLampAccept", reaction: "고마워요. 이렇게 조용히 말해 준 건 좋았어요. 그래도 저는 아직 같은 마음은 아닌 것 같아요.", expression: "sad", affection: 0, accepted: "나도 좋아해요. 카페에서부터 다음에 또 무슨 얘기를 할지 생각했거든요. 우리 다음에는 그냥 데이트라고 부를까요?", acceptedExpression: "shy" },
+        C: { text: "버스킹 마이크를 빼앗아 공개 고백한다.", cutscene: "parkBusking", reaction: "그만해요. 공연 중이잖아요. 저 여기서 더 얘기하고 싶지 않아요.", expression: "angry", affection: 0 },
+        D: { text: "공원 화장실 입구 앞에서 고백한다.", cutscene: "parkDoorDecline", acceptedCutscene: "parkDoorAccept", reaction: "여기서 이 말을 들을 줄은 몰랐어요. 제 대답은 아니에요. 서로 조금 떨어져 생각해 봐요.", expression: "sad", affection: 0, accepted: "좋아요. 그런데 다음에 이 얘기 다시 할 땐, 꼭 강이 보이는 데서 해요. 여기는 나중에 웃으면서 기억할래요.", acceptedExpression: "shy" }
       }
     }
   ],
   epilogue: [
     { text: "몇 주 뒤. 연인이 된 둘은 함께 영화를 보기로 했지만, 한 사람은 약속 장소에 늦고 다른 사람은 한참을 기다린다.", cutscene: "reunion" },
-    { speaker: "player", text: "(대사를 넣어주세요)" },
-    { speaker: "partner", text: "(대사를 넣어주세요)" },
-    { speaker: "player", text: "(대사를 넣어주세요)" },
-    { speaker: "partner", text: "(대사를 넣어주세요)" },
+    { speaker: "player", text: "오늘 입구에서 좀 오래 기다렸어요. 다음엔 늦어질 때 짧게라도 알려 주면 마음이 놓일 것 같아요." },
+    { speaker: "partner", text: "미안해요. 늦는다고 보내고 싶었는데 대답이 무서울까 봐 미뤘어요. 다음엔 먼저 연락할게요.", expression: "sad" },
+    { speaker: "player", text: "고마워요. 저도 무슨 일인지 묻기 전에 마음대로 결론 내리지 않을게요." },
+    { speaker: "partner", text: "그럼 이번엔 제가 팝콘 살게요. 옷 세탁할 일은 만들지 않는 걸로요.", expression: "smile" },
     { text: "둘은 다음 약속을 정한다. 이번에는 영화 제목보다 서로에게 어떻게 연락할지를 먼저 정했다." }
   ]
 };

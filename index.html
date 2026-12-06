@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>인관심 7조 과제</title>
-    <link rel="stylesheet" href="style.css?v=60269179cc73">
-    <script defer src="story.js?v=4bf0ed0128bc"></script>
+    <link rel="stylesheet" href="style.css?v=d427da259441">
+    <script defer src="story.js?v=c66db4faa7d4"></script>
     <script defer src="firebase-config.js"></script>
     <script defer src="vendor/qrcode.js"></script>
-    <script type="module" src="game.js?v=d18ffa220844"></script>
+    <script type="module" src="game.js?v=9060a5ce092b"></script>
   </head>
   <body>
     <main class="game" id="game">
@@ -58,6 +58,7 @@
         <section class="dialogue" id="dialogue" hidden>
           <div class="speaker" id="speaker"></div>
           <p class="line" id="line" aria-live="polite"></p>
+          <p class="feedback-reference" id="feedback-reference" aria-live="polite" hidden></p>
           <div class="choice-tools" id="choice-tools" hidden>
             <span id="choice-clock" role="timer" aria-label="남은 시간"></span>
           </div>
@@ -109,7 +110,9 @@
         </section>
         <section class="game-over" id="ending" aria-labelledby="ending-title" hidden>
           <div class="game-over-card">
-            <h2 id="ending-title"></h2>
+            <h2 id="ending-title" tabindex="-1"></h2>
+            <div class="ending-review" id="ending-review"></div>
+            <p class="ending-note" id="ending-note" hidden></p>
             <button id="ending-menu-button" type="button">시작 화면으로</button>
           </div>
         </section>

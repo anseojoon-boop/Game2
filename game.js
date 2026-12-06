@@ -8,7 +8,7 @@ const saveKey = "game2.firstDate.save.v5";
 const lastSaveKey = "game2.firstDate.save.v4";
 const previousKey = "game2.firstDate.save.v3";
 const legacyKey = "game2.firstDate.save.v2";
-const newState = () => ({ scene: 0, affection: 0, phase: "line", line: 0, hinted: [] });
+const newState = () => ({ scene: 0, affection: 0, phase: "line", line: 0, hinted: [], history: {} });
 let state = newState();
 const voting = setupHostVoting(applyChoice);
 voting.setLobby(true);
@@ -67,25 +67,28 @@ function renderPhone(scene, partner, line, outcome) {
   el("phone-contact").textContent = partner.name;
   el("phone-kind").textContent = outcome?.channel === "call" ? "통화 연결" : "메시지";
   el("phone-time").textContent = scene.chat;
-  showImage(el("phone-avatar"), data.assets.avatars.partner);
+  const partnerExpression = outcome?.expression
+    ?? scene.dialogue.slice(0, state.line + 1).findLast(entry => entry.speaker === "partner")?.expression;
+  showImage(el("phone-avatar"), data.assets.avatars[partnerExpression] ?? data.assets.avatars.partner);
   const messages = el("phone-messages");
   messages.replaceChildren();
-  function addMessage(speaker, text) {
+  function addMessage(speaker, text, expression) {
     const row = document.createElement("div");
     row.className = "message-row " + (speaker === "player" ? "message-out" : "message-in");
     const avatar = document.createElement("img");
-    showImage(avatar, data.assets.avatars[speaker]);
+    const avatars = data.assets.avatars;
+    showImage(avatar, speaker === "partner" ? avatars[expression] ?? avatars.partner : avatars.player);
     const message = document.createElement("p");
     message.textContent = text;
     row.append(avatar, message);
     messages.append(row);
   }
   for (const entry of scene.dialogue.slice(0, state.line + 1)) {
-    if (entry.speaker) addMessage(entry.speaker, entry.text);
+    if (entry.speaker) addMessage(entry.speaker, entry.text, entry.expression);
   }
   if (outcome && state.choice !== "timeout" && outcome.channel !== "call") {
     if (outcome.text.startsWith("“")) addMessage("player", outcome.text.slice(1, -1));
-    addMessage("partner", outcome.reaction);
+    addMessage("partner", outcome.reaction, outcome.expression);
   }
   el("phone-status").textContent = outcome && state.choice !== "timeout" ? "" : line.receipt ?? "";
   const thread = messages.parentElement;
@@ -148,6 +151,53 @@ function pendingCutscene() {
   return event && position !== state.lastCutscene ? { ...event, position } : null;
 }
 
+function renderEnding() {
+  el("ending-title").textContent = state.success ? data.confession.success : data.confession.failure;
+  const sections = el("ending-review");
+  sections.replaceChildren();
+  const strengths = [];
+  const mistakes = [];
+  for (const [index, { key, before }] of Object.entries(state.history)) {
+    const scene = data.scenes[index];
+    const feedback = scene.feedback[key];
+    const positive = before > 0 && feedback?.positiveReview;
+    const summary = positive || feedback?.review.text || "시간 안에 선택하지 못했어요.";
+    const group = positive || feedback?.review.strength ? strengths : mistakes;
+    group.push({ title: scene.title, key, summary });
+  }
+  const groups = state.success
+    ? [["잘한 선택", strengths], ["다음에 돌아볼 선택", mistakes]]
+    : [["실수와 아쉬운 선택", mistakes], ["잘한 선택", strengths]];
+  for (const [title, entries] of groups) {
+    if (!entries.length) continue;
+    const section = document.createElement("section");
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    const list = document.createElement("ul");
+    for (const entry of entries) {
+      const item = document.createElement("li");
+      const label = document.createElement("strong");
+      label.textContent = entry.title + " · " + (entry.key === "timeout" ? "시간 초과" : entry.key);
+      item.append(label, document.createTextNode(entry.summary));
+      list.append(item);
+    }
+    section.append(heading, list);
+    sections.append(section);
+  }
+  const note = el("ending-note");
+  const notes = [];
+  if (!state.success && data.confession.choices.includes(state.choice)) {
+    notes.push("고백하기 전까지 서로를 조금 더 알아갈 시간이 필요했어요.");
+  }
+  if (Object.keys(state.history).length < data.scenes.length) {
+    notes.push("이전 저장에서 확인할 수 있는 선택만 표시했어요.");
+  }
+  note.hidden = notes.length === 0;
+  note.textContent = notes.join(" ");
+  el("ending").scrollTop = 0;
+  el("ending-title").focus({ preventScroll: true });
+}
+
 function render(message = "") {
   const scene = data.scenes[state.scene];
   const phase = state.phase;
@@ -179,7 +229,7 @@ function render(message = "") {
     ? choiceOutcome(scene, state.choice, state.beforeChoice) : null;
   const feedback = phase === "feedback" ? scene.feedback[state.choice] : null;
   const speaker = outcome ? outcome.speaker ?? "partner" : line.speaker;
-  const expression = phase === "reaction" ? outcome.expression
+  const expression = phase === "reaction" ? (state.success ? outcome.acceptedExpression ?? outcome.expression : outcome.expression)
     : phase === "line" || phase === "epilogue" ? line.expression : undefined;
   const portrait = data.assets.portraits[expression] ?? data.assets.portraits.neutral;
   el("scene").dataset.setting = scene.id;
@@ -209,6 +259,8 @@ function render(message = "") {
   el("speaker").textContent = feedback ? "선택 해설 · " + feedback.title : speaker === "partner" && partner ? partner.name : speaker === "player" ? "나" : "이야기";
   el("speaker").style.color = !feedback && speaker === "partner" && partner ? partner.color : "#f6dfaa";
   el("status").textContent = message;
+  el("feedback-reference").hidden = !feedback;
+  el("feedback-reference").textContent = feedback ? "수업 자료 · " + feedback.reference : "";
 
   switch (phase) {
     case "line":
@@ -230,8 +282,7 @@ function render(message = "") {
       el("line").textContent = feedback.text;
       break;
     case "ending":
-      el("ending-title").textContent = state.success ? data.confession.success : data.confession.failure;
-      el("ending-menu-button").focus();
+      renderEnding();
       break;
   }
 }
@@ -245,6 +296,7 @@ function applyChoice(key) {
   const previous = state.affection;
   const { affection } = choiceOutcome(scene, key, previous);
   state.beforeChoice = previous;
+  state.history[state.scene] = { key, before: previous };
   if (scene.id === "dm") state.blocked = key === "B";
   if (state.scene === data.scenes.length - 1) {
     state.beforeConfession = previous;
@@ -347,10 +399,19 @@ function readSave() {
     s.line += 2;
   }
   delete s.gender;
+  const savedHistory = s.history ?? {};
+  s.history = {};
+  for (const [index, record] of Object.entries(savedHistory)) {
+    if (!/^[0-9]+$/.test(index) || Number(index) > s.scene || !data.scenes[index]) continue;
+    if (record && (voteKeys.includes(record.key) || record.key === "timeout") && Number.isFinite(record.before)) {
+      s.history[index] = { key: record.key, before: record.before };
+    }
+  }
   if (!Array.isArray(s.hinted) || s.hinted.length > data.hintCount) return null;
   if (s.phase === "line" || s.phase === "choice") return s;
   if (s.phase !== "reaction" && s.phase !== "feedback" && s.phase !== "ending" && s.phase !== "epilogue") return null;
   if ((!voteKeys.includes(s.choice) && s.choice !== "timeout") || !Number.isFinite(s.beforeChoice)) return null;
+  s.history[s.scene] ??= { key: s.choice, before: s.beforeChoice };
   if (s.phase === "epilogue" && !s.success) return null;
   if (s.phase === "feedback" && !scene.feedback[s.choice]) return null;
   if (s.scene === data.scenes.length - 1) {
