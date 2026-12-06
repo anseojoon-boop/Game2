@@ -5,7 +5,7 @@ const data = window.GAME_DATA;
 const el = id => document.getElementById(id);
 const hintDialog = el("hint-dialog");
 const saveDialog = el("save-dialog");
-const slotCount = 3;
+const slotCount = 4;
 const saveKey = "game2.firstDate.save.v5";
 const lastSaveKey = "game2.firstDate.save.v4";
 const previousKey = "game2.firstDate.save.v3";
