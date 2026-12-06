@@ -258,4 +258,4 @@ button:focus-visible { outline: 3px solid #ffe3a9; outline-offset: 3px; }
 }
 .dialogue.feedback-mode .line { font-size: clamp(15px, 1.55vw, 20px); }
 
-.feedback-reference { color: #ffd9aa; font-size: 12px; margin: 0 0 10px; }
+.feedback-reference { white-space: pre-line; color: #ffd9aa; font-size: 12px; margin: 0 0 10px; }

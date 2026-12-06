@@ -229,7 +229,7 @@ function render(message = "") {
     ? choiceOutcome(scene, state.choice, state.beforeChoice) : null;
   const feedback = phase === "feedback" ? scene.feedback[state.choice] : null;
   const speaker = outcome ? outcome.speaker ?? "partner" : line.speaker;
-  const expression = phase === "reaction" ? (state.success ? outcome.acceptedExpression ?? outcome.expression : outcome.expression)
+  const expression = outcome ? (state.success ? outcome.acceptedExpression ?? outcome.expression : outcome.expression)
     : phase === "line" || phase === "epilogue" ? line.expression : undefined;
   const portrait = data.assets.portraits[expression] ?? data.assets.portraits.neutral;
   el("scene").dataset.setting = scene.id;
@@ -260,7 +260,8 @@ function render(message = "") {
   el("speaker").style.color = !feedback && speaker === "partner" && partner ? partner.color : "#f6dfaa";
   el("status").textContent = message;
   el("feedback-reference").hidden = !feedback;
-  el("feedback-reference").textContent = feedback ? "수업 자료 · " + feedback.reference : "";
+  el("feedback-reference").textContent = feedback
+    ? "수업 자료 · " + feedback.reference + "\n" + feedback.subtitle : "";
 
   switch (phase) {
     case "line":
