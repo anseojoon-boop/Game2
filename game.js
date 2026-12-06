@@ -94,10 +94,23 @@ function renderPhone(scene, partner, line, outcome) {
 }
 
 function showImage(element, path, alt = "") {
-  if (path) element.src = path;
-  else element.removeAttribute("src");
   element.alt = alt;
   element.hidden = !path;
+  if (!path) {
+    element.removeAttribute("src");
+    delete element.dataset.loading;
+    return;
+  }
+  if (element.getAttribute("src") === path) return;
+
+  // The browser can still paint the previous source while the new one loads.
+  element.dataset.loading = "";
+  element.src = path;
+  element.decode().then(() => {
+    if (element.getAttribute("src") === path) delete element.dataset.loading;
+  }, () => {
+    // Keep the placeholder visible if this request fails or is replaced.
+  });
 }
 
 function setAffection(partner) {
@@ -210,6 +223,8 @@ function render(message = "") {
     transition.focus();
     return;
   }
+  el("scene").dataset.setting = scene.id;
+  el("scene").classList.toggle("chat-scene", Boolean(scene.chat));
   if (cutscene) {
     showImage(el("event-art"), cutscene.image, cutscene.alt);
     const selection = phase === "reaction" ? scene.choices[state.choice] : null;
@@ -229,8 +244,6 @@ function render(message = "") {
   const expression = outcome ? (state.success ? outcome.acceptedExpression ?? outcome.expression : outcome.expression)
     : phase === "line" || phase === "epilogue" ? line.expression : undefined;
   const portrait = data.assets.portraits[expression] ?? data.assets.portraits.neutral;
-  el("scene").dataset.setting = scene.id;
-  el("scene").classList.toggle("chat-scene", Boolean(scene.chat));
   el("scene-label").textContent = phase === "epilogue" ? "Part 2 · 사귄 뒤" : scene.title;
   const sceneArt = phase === "choice" ? scene.choiceBackground : phase === "line" ? line.background : null;
   showImage(el("background"), sceneArt ?? scene.background, scene.title);
