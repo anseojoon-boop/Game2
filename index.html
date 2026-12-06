@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>인관심 7조 과제</title>
-    <link rel="stylesheet" href="style.css?v=a8228bab9dbc">
-    <script defer src="story.js?v=6e6f25853fd7"></script>
+    <link rel="stylesheet" href="style.css?v=60269179cc73">
+    <script defer src="story.js?v=4bf0ed0128bc"></script>
     <script defer src="firebase-config.js"></script>
     <script defer src="vendor/qrcode.js"></script>
-    <script type="module" src="game.js?v=ec2be6d9e7da"></script>
+    <script type="module" src="game.js?v=d18ffa220844"></script>
   </head>
   <body>
     <main class="game" id="game">
@@ -87,6 +87,7 @@
         </dialog>
         <button type="button" class="event-cutscene" id="event-cutscene" aria-label="이벤트 그림 닫고 계속하기" hidden>
           <span class="event-frame"><img id="event-art" alt=""></span>
+          <span class="event-choice" id="event-choice" hidden></span>
           <span class="event-continue">계속 ›</span>
         </button>
         <button type="button" class="scene-transition" id="scene-transition" aria-describedby="transition-instructions" hidden>

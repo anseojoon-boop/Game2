@@ -165,13 +165,19 @@ function render(message = "") {
   if (cutscene) {
     cutsceneCanAdvanceAt = performance.now() + cutsceneMinimumMs;
     showImage(el("event-art"), cutscene.image, cutscene.alt);
-    cutsceneButton.setAttribute("aria-label", cutscene.alt + " 계속하기");
+    const selection = phase === "reaction" ? scene.choices[state.choice] : null;
+    const caption = el("event-choice");
+    caption.hidden = !selection;
+    caption.textContent = selection ? state.choice + " · " + selection.text : "";
+    cutsceneButton.setAttribute("aria-label", [cutscene.alt, caption.textContent, "계속하기"].filter(Boolean).join(" "));
     cutsceneButton.focus();
     return;
   }
   const partner = data.partner;
   const line = currentLine();
-  const outcome = phase === "reaction" ? choiceOutcome(scene, state.choice, state.beforeChoice) : null;
+  const outcome = phase === "reaction" || phase === "feedback"
+    ? choiceOutcome(scene, state.choice, state.beforeChoice) : null;
+  const feedback = phase === "feedback" ? scene.feedback[state.choice] : null;
   const speaker = outcome ? outcome.speaker ?? "partner" : line.speaker;
   const expression = phase === "reaction" ? outcome.expression
     : phase === "line" || phase === "epilogue" ? line.expression : undefined;
@@ -179,8 +185,9 @@ function render(message = "") {
   el("scene").dataset.setting = scene.id;
   el("scene").classList.toggle("chat-scene", Boolean(scene.chat));
   el("scene-label").textContent = phase === "epilogue" ? "Part 2 · 사귄 뒤" : scene.title;
-  showImage(el("background"), scene.background, scene.title);
-  showImage(el("portrait"), !scene.chat && portrait, "소개팅 상대");
+  const sceneArt = phase === "choice" ? scene.choiceBackground : phase === "line" ? line.background : null;
+  showImage(el("background"), sceneArt ?? scene.background, scene.title);
+  showImage(el("portrait"), !sceneArt && !scene.chat && portrait, "소개팅 상대");
   renderPhone(scene, partner, line, outcome);
   el("choice-tools").hidden = phase !== "choice";
   el("vote-actions").hidden = phase !== "choice";
@@ -191,14 +198,16 @@ function render(message = "") {
   el("ending").hidden = phase !== "ending";
   el("choices").replaceChildren();
   el("dialogue").classList.toggle("choice-mode", phase === "choice");
-  el("next-button").hidden = phase !== "line" && phase !== "reaction" && phase !== "epilogue";
+  el("dialogue").classList.toggle("feedback-mode", phase === "feedback");
+  el("next-button").hidden = phase !== "line" && phase !== "reaction" && phase !== "feedback" && phase !== "epilogue";
   const lastChapter = state.scene === data.scenes.length - 1;
   let next = "다음 ›";
-  if (phase === "reaction") next = lastChapter ? (state.success ? "사귄 뒤 이야기 ›" : "결과 보기 ›") : "다음 장 ›";
+  if (phase === "reaction" && scene.feedback[state.choice]) next = "선택 해설 ›";
+  else if (phase === "reaction" || phase === "feedback") next = lastChapter ? (state.success ? "사귄 뒤 이야기 ›" : "결과 보기 ›") : "다음 장 ›";
   if (phase === "epilogue" && state.line === data.epilogue.length - 1) next = "결과 보기 ›";
   el("next-button").textContent = next;
-  el("speaker").textContent = speaker === "partner" && partner ? partner.name : speaker === "player" ? "나" : "이야기";
-  el("speaker").style.color = speaker === "partner" && partner ? partner.color : "#f6dfaa";
+  el("speaker").textContent = feedback ? "선택 해설 · " + feedback.title : speaker === "partner" && partner ? partner.name : speaker === "player" ? "나" : "이야기";
+  el("speaker").style.color = !feedback && speaker === "partner" && partner ? partner.color : "#f6dfaa";
   el("status").textContent = message;
 
   switch (phase) {
@@ -216,6 +225,9 @@ function render(message = "") {
       break;
     case "reaction":
       el("line").textContent = state.success && outcome.accepted ? outcome.accepted : outcome.reaction;
+      break;
+    case "feedback":
+      el("line").textContent = feedback.text;
       break;
     case "ending":
       el("ending-title").textContent = state.success ? data.confession.success : data.confession.failure;
@@ -260,7 +272,9 @@ function advance() {
       if (scene.dialogue[state.line].chatOnly) state.line++;
     }
     else state.phase = "choice";
-  } else if (state.phase === "reaction") {
+  } else if (state.phase === "reaction" && scene.feedback[state.choice]) {
+    state.phase = "feedback";
+  } else if (state.phase === "reaction" || state.phase === "feedback") {
     state.phase = state.scene === data.scenes.length - 1 && !state.success ? "ending" : "transition";
     state.line = 0;
   } else if (state.phase === "transition") {
@@ -335,13 +349,14 @@ function readSave() {
   delete s.gender;
   if (!Array.isArray(s.hinted) || s.hinted.length > data.hintCount) return null;
   if (s.phase === "line" || s.phase === "choice") return s;
-  if (s.phase !== "reaction" && s.phase !== "ending" && s.phase !== "epilogue") return null;
+  if (s.phase !== "reaction" && s.phase !== "feedback" && s.phase !== "ending" && s.phase !== "epilogue") return null;
   if ((!voteKeys.includes(s.choice) && s.choice !== "timeout") || !Number.isFinite(s.beforeChoice)) return null;
   if (s.phase === "epilogue" && !s.success) return null;
+  if (s.phase === "feedback" && !scene.feedback[s.choice]) return null;
   if (s.scene === data.scenes.length - 1) {
     return Number.isFinite(s.beforeConfession) && typeof s.success === "boolean" ? s : null;
   }
-  return s.phase === "reaction" ? s : null;
+  return s.phase === "reaction" || s.phase === "feedback" ? s : null;
 }
 
 function load(fromTitle = false) {
