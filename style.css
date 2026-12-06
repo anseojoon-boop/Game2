@@ -226,18 +226,10 @@ button:focus-visible { outline: 3px solid #ffe3a9; outline-offset: 3px; }
 }
 .event-cutscene[hidden] { display: none; }
 .event-frame {
-  display: block; width: min(100%, 940px, max(200px, calc(125dvh - 235px))); aspect-ratio: 4 / 3;
+  display: block; width: min(100%, 1140px, max(200px, calc(165dvh - 235px))); aspect-ratio: 1672 / 941;
   overflow: hidden; background: #201921;
 }
 .event-cutscene img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.event-cutscene:not([hidden]) .event-frame { animation: show-event 320ms ease-out both; }
-@keyframes show-event {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .event-cutscene:not([hidden]) .event-frame { animation: none; }
-}
 .event-continue {
   position: absolute; right: clamp(16px, 4vw, 42px); bottom: clamp(16px, 4vw, 34px);
   padding: 7px 13px; border-radius: 9px; background: #322736e8; font-weight: 700;

@@ -15,8 +15,6 @@ voting.setLobby(true);
 document.title = data.title;
 let countdown;
 let deadline;
-let cutsceneCanAdvanceAt = 0;
-const cutsceneMinimumMs = 900;
 
 function stopCountdown() {
   clearInterval(countdown);
@@ -213,7 +211,6 @@ function render(message = "") {
     return;
   }
   if (cutscene) {
-    cutsceneCanAdvanceAt = performance.now() + cutsceneMinimumMs;
     showImage(el("event-art"), cutscene.image, cutscene.alt);
     const selection = phase === "reaction" ? scene.choices[state.choice] : null;
     const caption = el("event-choice");
@@ -313,7 +310,6 @@ function applyChoice(key) {
 function advance() {
   const cutscene = pendingCutscene();
   if (cutscene) {
-    if (performance.now() < cutsceneCanAdvanceAt) return;
     state.lastCutscene = cutscene.position;
     render();
     return;

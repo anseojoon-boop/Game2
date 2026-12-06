@@ -28,29 +28,29 @@ window.GAME_DATA = {
       shy: "assets/characters/avatar-shy.webp"
     },
     cutscenes: {
-      greeting: { image: "assets/cutscenes/greeting.webp", alt: "카페에서 두 사람이 인사를 나눈다." },
-      spill: { image: "assets/cutscenes/spill.webp", alt: "카페에서 음료가 옷에 쏟아진다." },
-      spillApology: { image: "assets/cutscenes/spill-apology.webp", alt: "상대가 당황한 표정으로 사과한다." },
-      spillSurprise: { image: "assets/cutscenes/spill-surprise.webp", alt: "상대가 놀라 손을 입 가까이 가져간다." },
-      spillFlustered: { image: "assets/cutscenes/spill-flustered.webp", alt: "상대가 난처한 표정으로 두 손을 든다." },
-      spillLaugh: { image: "assets/cutscenes/spill-laugh.webp", alt: "상대가 긴장을 풀고 웃는다." },
-      popcorn: { image: "assets/cutscenes/popcorn.webp", alt: "영화관에서 팝콘에 손을 뻗다가 두 사람의 손이 닿는다." },
-      movieMessages: { image: "assets/cutscenes/movie-messages.webp", alt: "두 사람이 각자의 방에서 휴대폰으로 메시지를 주고받는다." },
-      cinemaHandSmile: { image: "assets/cutscenes/cinema-hand-smile.webp", alt: "상대가 손을 잡은 채 미소 짓는다." },
-      cinemaHandAway: { image: "assets/cutscenes/cinema-hand-away.webp", alt: "상대가 놀라 손을 뺀다." },
-      cinemaWatch: { image: "assets/cutscenes/cinema-watch.webp", alt: "두 사람이 팝콘을 먹으며 다시 영화를 본다." },
-      cinemaJokeSmile: { image: "assets/cutscenes/cinema-joke-smile.webp", alt: "상대가 작은 소리로 웃는다." },
-      cinemaJokeCold: { image: "assets/cutscenes/cinema-joke-cold.webp", alt: "상대가 스크린으로 시선을 돌린다." },
-      cinemaPopcorn: { image: "assets/cutscenes/cinema-popcorn.webp", alt: "상대가 팝콘 통을 자기 쪽으로 가져간다." },
-      parkPublic: { image: "assets/cutscenes/park-public.webp", alt: "공개 고백을 받은 상대가 얼굴을 가리고 자리를 떠난다." },
-      parkLampAccept: { image: "assets/cutscenes/park-lamp-accept.webp", alt: "한강의 가로등 아래에서 상대가 미소로 고백에 답한다." },
-      parkLampDecline: { image: "assets/cutscenes/park-lamp-decline.webp", alt: "가로등 아래에서 상대가 놀라 한 걸음 물러선다." },
-      parkBusking: { image: "assets/cutscenes/park-busking.webp", alt: "버스킹 공연 앞 공개 고백에 상대가 자리를 피한다." },
-      parkDoorAccept: { image: "assets/cutscenes/park-door-accept.webp", alt: "공원 화장실 입구에서 상대가 난처한 듯 웃으며 고백을 받아들인다." },
-      parkDoorDecline: { image: "assets/cutscenes/park-door-decline.webp", alt: "공원 화장실 입구에서 상대가 손을 들어 거절한다." },
-      unread: { image: "assets/cutscenes/waiting-reply.webp", alt: "길에서 휴대폰을 보며 답장을 기다린다." },
-      riverside: { image: "assets/cutscenes/riverside.webp", alt: "두 사람이 눈 내린 한강 산책로의 가로등 아래 서 있다." },
-      reunion: { image: "assets/cutscenes/reunion.webp", alt: "두 사람이 영화관 앞에서 다시 만나 이야기를 나눈다." }
+      greeting: { image: "assets/cutscenes/greeting.webp?v=wide1", alt: "카페에서 두 사람이 인사를 나눈다." },
+      spill: { image: "assets/cutscenes/spill.webp?v=wide1", alt: "카페에서 음료가 옷에 쏟아진다." },
+      spillApology: { image: "assets/cutscenes/spill-apology.webp?v=wide1", alt: "상대가 당황한 표정으로 사과한다." },
+      spillSurprise: { image: "assets/cutscenes/spill-surprise.webp?v=wide1", alt: "상대가 놀라 손을 입 가까이 가져간다." },
+      spillFlustered: { image: "assets/cutscenes/spill-flustered.webp?v=wide1", alt: "상대가 난처한 표정으로 두 손을 든다." },
+      spillLaugh: { image: "assets/cutscenes/spill-laugh.webp?v=wide1", alt: "상대가 긴장을 풀고 웃는다." },
+      popcorn: { image: "assets/cutscenes/popcorn.webp?v=wide1", alt: "영화관에서 팝콘에 손을 뻗다가 두 사람의 손이 닿는다." },
+      movieMessages: { image: "assets/cutscenes/movie-messages.webp?v=wide1", alt: "두 사람이 각자의 방에서 휴대폰으로 메시지를 주고받는다." },
+      cinemaHandSmile: { image: "assets/cutscenes/cinema-hand-smile.webp?v=wide1", alt: "상대가 손을 잡은 채 미소 짓는다." },
+      cinemaHandAway: { image: "assets/cutscenes/cinema-hand-away.webp?v=wide1", alt: "상대가 놀라 손을 뺀다." },
+      cinemaWatch: { image: "assets/cutscenes/cinema-watch.webp?v=wide1", alt: "두 사람이 팝콘을 먹으며 다시 영화를 본다." },
+      cinemaJokeSmile: { image: "assets/cutscenes/cinema-joke-smile.webp?v=wide1", alt: "상대가 작은 소리로 웃는다." },
+      cinemaJokeCold: { image: "assets/cutscenes/cinema-joke-cold.webp?v=wide1", alt: "상대가 스크린으로 시선을 돌린다." },
+      cinemaPopcorn: { image: "assets/cutscenes/cinema-popcorn.webp?v=wide1", alt: "상대가 팝콘 통을 자기 쪽으로 가져간다." },
+      parkPublic: { image: "assets/cutscenes/park-public.webp?v=wide1", alt: "공개 고백을 받은 상대가 얼굴을 가리고 자리를 떠난다." },
+      parkLampAccept: { image: "assets/cutscenes/park-lamp-accept.webp?v=wide1", alt: "한강의 가로등 아래에서 상대가 미소로 고백에 답한다." },
+      parkLampDecline: { image: "assets/cutscenes/park-lamp-decline.webp?v=wide1", alt: "가로등 아래에서 상대가 놀라 한 걸음 물러선다." },
+      parkBusking: { image: "assets/cutscenes/park-busking.webp?v=wide1", alt: "버스킹 공연 앞 공개 고백에 상대가 자리를 피한다." },
+      parkDoorAccept: { image: "assets/cutscenes/park-door-accept.webp?v=wide1", alt: "공원 화장실 입구에서 상대가 난처한 듯 웃으며 고백을 받아들인다." },
+      parkDoorDecline: { image: "assets/cutscenes/park-door-decline.webp?v=wide1", alt: "공원 화장실 입구에서 상대가 손을 들어 거절한다." },
+      unread: { image: "assets/cutscenes/waiting-reply.webp?v=wide1", alt: "길에서 휴대폰을 보며 답장을 기다린다." },
+      riverside: { image: "assets/cutscenes/riverside.webp?v=wide1", alt: "두 사람이 눈 내린 한강 산책로의 가로등 아래 서 있다." },
+      reunion: { image: "assets/cutscenes/reunion.webp?v=wide1", alt: "두 사람이 영화관 앞에서 다시 만나 이야기를 나눈다." }
     }
   },
   partner: { name: "지원", color: "#ffd5ba" },
@@ -67,7 +67,7 @@ window.GAME_DATA = {
         { speaker: "partner", text: "다행이네요. 쉬는 날엔 보통 뭐 하세요? 저는 취미 얘기부터 하면 긴장이 좀 풀리더라고요.", expression: "smile" },
         { speaker: "player", text: "저는 산책을 자주 해요. 지원 씨는 쉬는 날에 뭐 하세요?" },
         { speaker: "partner", text: "저는 영화 보는 걸 좋아해요. 엔딩 크레딧이 다 올라갈 때까지 앉아 있을 때도 있어요.", expression: "shy" },
-        { text: "분위기가 한결 편해질 때쯤, 상대가 컵을 옮기다가 내 옷에 음료를 쏟는다.", background: "assets/cutscenes/greeting.webp" },
+        { text: "분위기가 한결 편해질 때쯤, 상대가 컵을 옮기다가 내 옷에 음료를 쏟는다.", background: "assets/cutscenes/greeting.webp?v=wide1" },
         { speaker: "partner", text: "어떡해요, 소매까지 다 젖었어요. 죄송해요. 휴지부터 가져올게요.", expression: "nervous", cutscene: "spill" }
       ],
       transition: "카페를 나오며 영화 얘기를 마저 하자고 연락처를 교환했다. 집에 돌아와 휴대폰을 켰다.",
@@ -82,7 +82,7 @@ window.GAME_DATA = {
       choices: {
         A: { text: "“조금만 더 조심해 주시지 그랬어요. 꽤 비싼 옷이에요.”", cutscene: "spillApology", reaction: "…죄송해요. 세탁 비용은 제가 낼게요. 잠깐만요, 휴지부터 가져올게요.", expression: "sad", affection: -10 },
         B: { text: "“잠깐만요. 제가 화장실 가서 이거 빨아올게요.”", cutscene: "spillSurprise", reaction: "지금요? 소매만 닦아 보죠. 뒤쪽에 물티슈 있던데 제가 가져올게요.", expression: "sad", affection: -5 },
-        C: { text: "“잠깐만요. 아직 마실 수 있어요.” 쏟아진 음료를 빨대로 빨아들입니다.", cutscene: "spillFlustered", reaction: "잠깐, 진짜 테이블에 빨대를 댄 거예요? 손님들이 쳐다봐요. 제가 새로 사 올게요.", expression: "sad", affection: -5 },
+        C: { text: "“잠깐만요. 아직 마실 수 있어요.” 쏟아진 음료를 빨대로 빨아들인다.", cutscene: "spillFlustered", reaction: "잠깐, 진짜 테이블에 빨대를 댄 거예요? 손님들이 쳐다봐요. 제가 새로 사 올게요.", expression: "sad", affection: -5 },
         D: { text: "“괜찮아요. 어차피 오늘 옷 세탁하려고 했거든요. 덕분에 미리 불려놓네요.”", cutscene: "spillLaugh", reaction: "미리 불려 놨다는 말은 처음 들어 봐요. 그래도 휴지는 제가 가져올게요. 고마워요.", expression: "smile", affection: 10 }
       }
     },
@@ -131,12 +131,12 @@ window.GAME_DATA = {
         D: { title: "대인 지각과 관계의 맥락", text: "팝콘을 누가 가질지에만 집중해 내 행동이 상대에게 어떻게 비칠지 놓쳤습니다. 무심코 통을 가져가면 상대가 배려받지 못했다고 느낄 수 있습니다. 같이 먹는 상황이라는 점을 고려하면 작은 행동으로도 관계의 분위기를 바꿀 수 있습니다.", reference: "6강 05번 · 32쪽 · 9강 04번 · 30쪽", subtitle: "대처결정의 신중성 · 탐색적 애정 교환 단계", review: { text: "함께 먹던 팝콘을 가져가면서 상대 입장을 살피지 못했어요.", strength: false } }
       },
       choices: {
-        A: { text: "자연스럽게 손을 잡습니다.", cutscene: "cinemaHandAway", reaction: "아, 저는 아직 좀 어색해요. 영화부터 볼까요?", expression: "sad", affection: -5,
+        A: { text: "자연스럽게 손을 잡는다.", cutscene: "cinemaHandAway", reaction: "아, 저는 아직 좀 어색해요. 영화부터 볼까요?", expression: "sad", affection: -5,
           positive: { cutscene: "cinemaHandSmile", reaction: "…괜찮아요. 조금 놀라긴 했는데, 저도 손 안 빼고 싶었어요.", expression: "shy", affection: 10 } },
-        B: { text: "당황해서 손을 떼고 영화에 집중합니다.", cutscene: "cinemaWatch", reaction: "팝콘 더 드세요. 저 끝까지 볼 때까지는 가운데에 그대로 둘게요.", expression: "neutral", affection: 0 },
+        B: { text: "당황해서 손을 떼고 영화에 집중한다.", cutscene: "cinemaWatch", reaction: "팝콘 더 드세요. 저 끝까지 볼 때까지는 가운데에 그대로 둘게요.", expression: "neutral", affection: 0 },
         C: { text: "“혹시 팝콘 말고 제 손 잡으려 한 거예요?”", cutscene: "cinemaJokeCold", reaction: "그냥 팝콘 집으려던 건데요. 영화 볼게요.", expression: "sad", affection: -5,
           positive: { cutscene: "cinemaJokeSmile", reaction: "팝콘도 맞고요. 손은… 영화 끝나고 다시 물어보면 대답해 줄게요.", expression: "smile", affection: 5 } },
-        D: { text: "팝콘 통을 제 쪽으로 가져옵니다.", cutscene: "cinemaPopcorn", reaction: "아까부터 같이 먹고 있었잖아요. 통은 가운데에 놓아 주세요.", expression: "angry", affection: -10 }
+        D: { text: "팝콘 통을 내 쪽으로 가져온다.", cutscene: "cinemaPopcorn", reaction: "아까부터 같이 먹고 있었잖아요. 통은 가운데에 놓아 주세요.", expression: "angry", affection: -10 }
       }
     },
     {
@@ -162,8 +162,8 @@ window.GAME_DATA = {
       choices: {
         A: { text: "“바쁜 일이 있으셨나 봐요. 내일 괜찮으시면 한강 야경 보러 같이 가실래요? 답장은 천천히 주세요.”", reaction: "아르바이트 마치고 오느라 이제 봤어요. 기다려 주셔서 고마워요. 내일 저녁에 한강에서 만나요.", expression: "smile", affection: 10 },
         B: { text: "“왜 아직도 안 읽으세요? 제 연락을 일부러 피하시는 거예요?”", reaction: "아르바이트하는 동안 휴대폰을 못 봤어요. 일부러 피한 건 아니에요. 그렇게 말씀하시니 마음이 좀 상했어요.", expression: "angry", affection: -40 },
-        C: { text: "답장이 올 때까지 기다립니다.", reaction: "아르바이트 마치고 오는 길이라 이제 봤어요. 저도 어제 즐거웠어요. 내일 저녁 아직 괜찮으세요?", expression: "neutral", affection: 0 },
-        D: { text: "답장이 없자 바로 전화를 겁니다.", reaction: "아르바이트하고 오는 길이라 연락을 못 봤어요. 갑자기 전화가 와서 놀랐어요. 조금 있다가 메시지로 답할게요.", expression: "sad", affection: -5, channel: "call",
+        C: { text: "답장이 올 때까지 기다린다.", reaction: "아르바이트 마치고 오는 길이라 이제 봤어요. 저도 어제 즐거웠어요. 내일 저녁 아직 괜찮으세요?", expression: "neutral", affection: 0 },
+        D: { text: "답장이 없자 바로 전화를 건다.", reaction: "아르바이트하고 오는 길이라 연락을 못 봤어요. 갑자기 전화가 와서 놀랐어요. 조금 있다가 메시지로 답할게요.", expression: "sad", affection: -5, channel: "call",
           positive: { reaction: "아르바이트를 마치고 오는 길이라 메시지를 못 봤어요. 목소리는 반가운데, 다음엔 통화 괜찮은지 먼저 물어봐 주시면 좋겠어요.", expression: "sad", affection: -5 } }
       }
     },
@@ -191,10 +191,10 @@ window.GAME_DATA = {
         D: { title: "공간의 맥락과 진정성", text: "화장실 입구는 목적이 뚜렷해 사람들이 잠깐 드나드는 공간입니다. 고백을 듣고 자신의 마음을 편하게 표현하기 어려울 수 있으며, 상황과 어울리지 않는 장소는 상대에게 당혹감을 주거나 고백의 진정성을 의심하게 만들 수 있습니다.", reference: "6강 05번 · 31~32쪽 · 9강 04번 · 30쪽", subtitle: "대처결정 과정 · 탐색적 애정 교환 단계", review: { text: "고백에 집중하고 편하게 응답하기 어려운 장소를 골랐어요.", strength: false } }
       },
       choices: {
-        A: { text: "친구와 지인들을 불러 모아 공개 고백합니다.", cutscene: "parkPublic", reaction: "미안해요. 이렇게 다 보는 데서는 대답 못 하겠어요. 저 먼저 갈게요.", expression: "nervous", affection: 0 },
-        B: { text: "둘만 남았을 때 가로등 아래에서 고백합니다.", cutscene: "parkLampDecline", acceptedCutscene: "parkLampAccept", reaction: "고마워요. 이렇게 조용히 말해 준 건 좋았어요. 그래도 저는 아직 같은 마음은 아닌 것 같아요.", expression: "sad", affection: 0, accepted: "저도 좋아해요. 카페에서부터 다음에 또 무슨 얘기를 할지 생각했거든요. 우리 다음에는 그냥 데이트라고 부를까요?", acceptedExpression: "shy" },
-        C: { text: "버스킹 마이크를 빼앗아 공개 고백합니다.", cutscene: "parkBusking", reaction: "그만해요. 공연 중이잖아요. 저 여기서 더 얘기하고 싶지 않아요.", expression: "angry", affection: 0 },
-        D: { text: "공원 화장실 입구 앞에서 고백합니다.", cutscene: "parkDoorDecline", acceptedCutscene: "parkDoorAccept", reaction: "여기서 이 말을 들을 줄은 몰랐어요. 제 대답은 아니에요. 서로 조금 떨어져 생각해 봐요.", expression: "sad", affection: 0, accepted: "좋아요. 그런데 다음에 이 얘기 다시 할 땐, 꼭 강이 보이는 데서 해요. 여기는 나중에 웃으면서 기억할래요.", acceptedExpression: "shy" }
+        A: { text: "친구와 지인들을 불러 모아 공개 고백한다.", cutscene: "parkPublic", reaction: "미안해요. 이렇게 다 보는 데서는 대답 못 하겠어요. 저 먼저 갈게요.", expression: "nervous", affection: 0 },
+        B: { text: "둘만 남았을 때 가로등 아래에서 고백한다.", cutscene: "parkLampDecline", acceptedCutscene: "parkLampAccept", reaction: "고마워요. 이렇게 조용히 말해 준 건 좋았어요. 그래도 저는 아직 같은 마음은 아닌 것 같아요.", expression: "sad", affection: 0, accepted: "저도 좋아해요. 카페에서부터 다음에 또 무슨 얘기를 할지 생각했거든요. 우리 다음에는 그냥 데이트라고 부를까요?", acceptedExpression: "shy" },
+        C: { text: "버스킹 마이크를 빼앗아 공개 고백한다.", cutscene: "parkBusking", reaction: "그만해요. 공연 중이잖아요. 저 여기서 더 얘기하고 싶지 않아요.", expression: "angry", affection: 0 },
+        D: { text: "공원 화장실 입구 앞에서 고백한다.", cutscene: "parkDoorDecline", acceptedCutscene: "parkDoorAccept", reaction: "여기서 이 말을 들을 줄은 몰랐어요. 제 대답은 아니에요. 서로 조금 떨어져 생각해 봐요.", expression: "sad", affection: 0, accepted: "좋아요. 그런데 다음에 이 얘기 다시 할 땐, 꼭 강이 보이는 데서 해요. 여기는 나중에 웃으면서 기억할래요.", acceptedExpression: "shy" }
       }
     }
   ],
