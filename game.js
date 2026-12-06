@@ -4,6 +4,8 @@ import { voteKeys } from "./voting.js";
 const data = window.GAME_DATA;
 const el = id => document.getElementById(id);
 const hintDialog = el("hint-dialog");
+const saveDialog = el("save-dialog");
+const slotCount = 3;
 const saveKey = "game2.firstDate.save.v5";
 const lastSaveKey = "game2.firstDate.save.v4";
 const previousKey = "game2.firstDate.save.v3";
@@ -372,17 +374,23 @@ function showTitle() {
   el("title-start-button").focus();
 }
 
-function save() {
-  try {
-    localStorage.setItem(saveKey, JSON.stringify({ version: data.version, state }));
-    el("status").textContent = "현재 장면을 이 브라우저에 저장했어요.";
-  } catch {
-    el("status").textContent = "저장에 실패했어요. 브라우저의 저장 설정을 확인해 주세요.";
-  }
+function slotKey(slot) {
+  return saveKey + ".slot." + slot;
 }
 
-function readSave() {
-  const saved = JSON.parse(localStorage.getItem(saveKey) ?? localStorage.getItem(lastSaveKey));
+function save(slot) {
+  try {
+    localStorage.setItem(slotKey(slot), JSON.stringify({ version: data.version, state, savedAt: Date.now() }));
+  } catch {
+    el("slot-status").textContent = "저장에 실패했어요. 브라우저의 저장 설정을 확인해 주세요.";
+    return;
+  }
+  saveDialog.close();
+  el("status").textContent = slot + "번 슬롯에 저장했어요.";
+}
+
+function readSave(saved, allowLegacy) {
+  if (!saved && !allowLegacy) return null;
   if (!saved) {
     const previousSave = JSON.parse(localStorage.getItem(previousKey));
     const previous = previousSave?.state;
@@ -430,17 +438,53 @@ function readSave() {
   return s.phase === "reaction" || s.phase === "feedback" ? s : null;
 }
 
-function load(fromTitle = false) {
-  let saved;
-  try {
-    saved = readSave();
-  } catch {
-    saved = null;
+function openSaveSlots(mode, fromTitle = false) {
+  el("slot-heading").textContent = mode === "save" ? "저장할 슬롯 선택" : "불러올 슬롯 선택";
+  el("slot-status").textContent = "";
+  const slots = el("save-slots");
+  slots.replaceChildren();
+
+  for (let slot = 1; slot <= slotCount; slot++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    const label = document.createElement("strong");
+    label.textContent = "슬롯 " + slot;
+    const details = document.createElement("span");
+    let occupied = false;
+    let saved;
+    try {
+      const entry = localStorage.getItem(slotKey(slot));
+      occupied = entry !== null || (slot === 1 && [saveKey, lastSaveKey, previousKey, legacyKey]
+        .some(key => localStorage.getItem(key) !== null));
+      const record = JSON.parse(entry ?? (slot === 1
+        ? localStorage.getItem(saveKey) ?? localStorage.getItem(lastSaveKey) : null));
+      saved = readSave(record, slot === 1 && entry === null);
+      if (saved) {
+        const stamp = new Date(record?.savedAt);
+        details.textContent = data.scenes[saved.scene].title + " · 호감도 " + signed(saved.affection)
+          + (Number.isFinite(stamp.getTime()) ? " · " + stamp.toLocaleString("ko-KR") : " · 기존 저장");
+      } else {
+        details.textContent = occupied ? "읽을 수 없는 기록" : "빈 슬롯";
+      }
+    } catch {
+      details.textContent = "저장 기록을 읽을 수 없어요.";
+    }
+    button.disabled = mode === "load" && !saved;
+    button.append(label, details);
+    button.addEventListener("click", () => {
+      if (mode === "load") {
+        saveDialog.close();
+        load(saved, fromTitle);
+      } else if (!occupied || window.confirm(slot + "번 슬롯의 저장 기록을 덮어쓸까요?")) {
+        save(slot);
+      }
+    });
+    slots.append(button);
   }
-  if (!saved) {
-    el(fromTitle ? "title-status" : "status").textContent = "불러올 수 있는 저장 기록이 없어요.";
-    return;
-  }
+  saveDialog.showModal();
+}
+
+function load(saved, fromTitle) {
   hintDialog.close();
   stopCountdown();
   voting.stop();
@@ -473,9 +517,9 @@ el("title-start-button").addEventListener("click", () => {
   el("title-screen").hidden = true;
   render();
 });
-el("title-load-button").addEventListener("click", () => load(true));
-el("load-button").addEventListener("click", () => load());
-el("save-button").addEventListener("click", save);
+el("title-load-button").addEventListener("click", () => openSaveSlots("load", true));
+el("load-button").addEventListener("click", () => openSaveSlots("load"));
+el("save-button").addEventListener("click", () => openSaveSlots("save"));
 el("next-button").addEventListener("click", advance);
 el("scene-transition").addEventListener("click", advance);
 el("event-cutscene").addEventListener("click", advance);
@@ -486,7 +530,7 @@ el("scene").addEventListener("click", event => {
   advance();
 });
 document.addEventListener("keydown", event => {
-  if (!el("title-screen").hidden || hintDialog.open || event.defaultPrevented) return;
+  if (!el("title-screen").hidden || hintDialog.open || saveDialog.open || event.defaultPrevented) return;
   if (event.key !== " " && event.key !== "Enter") return;
   const control = event.target.closest("button, a, summary, input, select, textarea, [contenteditable]");
   const next = event.key === " " && control === el("next-button");

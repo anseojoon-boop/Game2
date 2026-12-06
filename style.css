@@ -142,6 +142,15 @@ img[data-loading] { opacity: 0; }
 .hint-dialog h2 { margin: 0; font-size: 20px; }
 .hint-dialog button { padding: 0 9px; border: 0; border-radius: 6px; background: transparent; color: inherit; font-size: 25px; }
 .hint-dialog p { margin: 12px 0 0; line-height: 1.6; }
+.save-slots { display: grid; gap: 8px; margin-top: 14px; }
+.save-slots button {
+  display: grid; gap: 3px; padding: 10px 12px; text-align: left; font-size: 16px;
+  background: #49374a; border: 1px solid #886b83; border-radius: 8px;
+}
+.save-slots button:enabled:hover { background: #5a455b; }
+.save-slots button:disabled { opacity: .65; cursor: default; }
+.save-slots span { font-size: 13px; color: #ead9e7; }
+#slot-status:empty { display: none; }
 .scene-transition { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; width: 100%; padding: 24px; border: 0; background: #000; color: #fff; }
 .scene-transition[hidden] { display: none; }
 .scene-transition:focus-visible { outline: none; }
